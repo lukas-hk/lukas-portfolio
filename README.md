@@ -1,4 +1,4 @@
-# Lukas 作品集
+# Lukas.story
 
 個人作品集網站：寫作、FanPiece「山羊足球GOAT」、My Little Airport 歌詞海報、旅行影像，連投稿入口。
 GitHub + Vercel 免費托管，Decap CMS 後台自己出文，唔使用 Supabase。
