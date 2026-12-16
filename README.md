@@ -26,7 +26,7 @@ GitHub + Vercel 免費托管，Decap CMS 後台自己出文，唔使用 Supabase
 
 ## 自己出文
 
-入 `/admin/` → 文章 → New 文章 → 填標題、日期、分類、簡介、內容 → Publish。
+入 `/admin/` → 文章 → New 文章 → 填標題、日期、分類、簡介、封面圖片（可留空）、內容 → Publish。
 Decap 會將文章存入 GitHub repo，Vercel 自動重新部署，約一分鐘後網站更新。
 「網站設定」入面可以改關於我、專欄連結、作品同影像。
 

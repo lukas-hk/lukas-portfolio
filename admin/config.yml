@@ -30,6 +30,11 @@ collections:
         required: false
         hint: "喺度揀分類；未有嘅分類，先去左邊「分類」新增，發佈後再返嚟揀。"
       - { label: 簡介, name: description, widget: text, required: false }
+      - label: 封面圖片
+        name: cover
+        widget: image
+        required: false
+        hint: "文章卡片同文章頁頂部會顯示；留空就唔顯示。"
       - { label: 內容, name: body, widget: markdown }
   - name: categories
     label: 分類

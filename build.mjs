@@ -101,6 +101,11 @@ main{max-width:1100px;margin:auto;padding:10px 20px 80px}
 .card{background:transparent;border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:30px 28px 34px;transition:background .25s}
 .card:hover{background:var(--card)}
 .card[hidden]{display:none}
+.card.has-cover{padding:0;overflow:hidden}
+.card.has-cover .card-body{padding:30px 28px 34px}
+.card .cover{display:block;overflow:hidden;border-bottom:1px solid var(--line)}
+.card .cover img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;filter:saturate(.94);transition:transform .5s,filter .5s}
+.card:hover .cover img{transform:scale(1.03);filter:saturate(1.05)}
 .card .meta{font-family:"Noto Sans TC",sans-serif;font-size:12px;letter-spacing:.22em;color:var(--muted);margin-bottom:14px}
 .card .meta a{color:var(--accent);font-weight:700}
 .card .meta a:hover{text-decoration:underline}
@@ -130,6 +135,8 @@ article .kicker{font-family:"Noto Sans TC",sans-serif;font-size:12px;letter-spac
 article .kicker a:hover{text-decoration:underline}
 article h1{font-size:clamp(30px,6vw,46px);font-weight:900;line-height:1.4;letter-spacing:.04em;text-align:center;margin:0 0 22px}
 article .meta{font-family:"Noto Sans TC",sans-serif;font-size:13px;letter-spacing:.25em;color:var(--muted);text-align:center;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:10px 0;margin:0 0 40px}
+article .cover{margin:0 0 40px}
+article .cover img{width:100%;aspect-ratio:16/9;object-fit:cover}
 article .body{font-size:17.5px;line-height:2.1}
 article .body p{margin:0 0 1.4em}
 article .body>p:first-of-type::first-letter{font-size:54px;font-weight:900;line-height:1;float:left;padding:7px 12px 0 0;color:var(--accent)}
@@ -178,6 +185,8 @@ body.has-player{padding-bottom:96px}
   .section-head{margin-top:48px}
   .grid{grid-template-columns:1fr}
   .card{padding:24px 20px 28px}
+  .card.has-cover{padding:0}
+  .card.has-cover .card-body{padding:24px 20px 28px}
   .about{font-size:16.5px}
   article .body{font-size:16.5px}
 }
@@ -364,9 +373,9 @@ const sectionHead = (no, id, zh, en) => `<div class="section-head" id="${id}"><s
 
 const allCategories = [...new Set([...managedCategories, ...posts.map(p => p.category).filter(Boolean)])];
 const catLink = c => `/?category=${encodeURIComponent(c)}#posts`;
-const postCards = posts.map(p => `<div class="card" data-category="${esc(p.category || '')}"><div class="meta">${p.category ? `<a href="${catLink(p.category)}">${esc(p.category)}</a> · ` : ''}${esc(p.date)}</div>
+const postCards = posts.map(p => `<div class="card${p.cover ? ' has-cover' : ''}" data-category="${esc(p.category || '')}">${p.cover ? `<a class="cover" href="/posts/${p.slug}.html"><img src="${esc(p.cover)}" alt="${esc(p.title)}" loading="lazy"></a>` : ''}<div class="card-body"><div class="meta">${p.category ? `<a href="${catLink(p.category)}">${esc(p.category)}</a> · ` : ''}${esc(p.date)}</div>
 <h3><a href="/posts/${p.slug}.html">${esc(p.title)}</a></h3>${p.description ? `<p>${esc(p.description)}</p>` : ''}
-<a class="readmore" href="/posts/${p.slug}.html">閱讀全文 →</a></div>`).join('');
+<a class="readmore" href="/posts/${p.slug}.html">閱讀全文 →</a></div></div>`).join('');
 const filterBar = allCategories.length ? `<div class="filters" id="post-filters">
 <button class="chip active" data-filter="">全部</button>${allCategories.map(c =>
   `<button class="chip" data-filter="${esc(c)}">${esc(c)}</button>`).join('')}
@@ -426,6 +435,7 @@ for (const p of posts) {
 ${p.category ? `<p class="kicker"><a href="${catLink(p.category)}">${esc(p.category)}</a></p>` : ''}
 <h1>${esc(p.title)}</h1>
 <p class="meta">${esc(p.date)}</p>
+${p.cover ? `<figure class="cover"><img src="${esc(p.cover)}" alt="${esc(p.title)}"></figure>` : ''}
 <div class="body">${mdToHtml(p.body)}</div>
 <a class="backlink" href="/#posts">← 返回文章列表</a></article></main>`));
 }
