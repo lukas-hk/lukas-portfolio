@@ -1,5 +1,5 @@
 // Lukas.story service worker — 基本快取，令加入主畫面後好似 app，離線都開到已睇過嘅頁。
-const CACHE = 'lukas-story-v1';
+const CACHE = 'lukas-story-v2';
 const PRECACHE = [
   '/',
   '/submit.html',
