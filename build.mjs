@@ -137,9 +137,11 @@ article .kicker a:hover{text-decoration:underline}
 article h1{font-size:clamp(30px,6vw,46px);font-weight:900;line-height:1.4;letter-spacing:.04em;text-align:center;margin:0 0 22px}
 article .meta{font-family:"Noto Sans TC",sans-serif;font-size:13px;letter-spacing:.25em;color:var(--muted);text-align:center;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:10px 0;margin:0 0 40px}
 article .meta .author{color:var(--accent);font-weight:700}
-article .cover{margin:0 0 40px}
-article .cover img{width:100%;aspect-ratio:16/9;object-fit:cover}
-article .cover figcaption{font-size:12px;color:var(--muted);margin-top:8px;text-align:right}
+article .cover{margin:0 0 40px;position:relative}
+article .cover img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
+article .cover figcaption{position:absolute;right:10px;bottom:10px;font-family:"Noto Sans TC",sans-serif;font-size:10px;letter-spacing:.08em;color:rgba(255,255,255,.92);background:rgba(26,23,20,.45);padding:2px 9px;border-radius:999px;line-height:1.7}
+article .cover figcaption a{color:inherit}
+article .cover figcaption a:hover{text-decoration:underline}
 article .body{font-size:17.5px;line-height:2.1}
 article .body p{margin:0 0 1.4em}
 article .body>p:first-of-type::first-letter{font-size:54px;font-weight:900;line-height:1;float:left;padding:7px 12px 0 0;color:var(--accent)}
@@ -439,7 +441,7 @@ for (const p of posts) {
 ${p.category ? `<p class="kicker"><a href="${catLink(p.category)}">${esc(p.category)}</a></p>` : ''}
 <h1>${esc(p.title)}</h1>
 <p class="meta"><span class="author">文／${esc(p.author || 'Lukas')}</span> · ${esc(p.date)}</p>
-${p.cover ? `<figure class="cover"><img src="${esc(p.cover)}" alt="${esc(p.title)}">${p.cover_credit ? `<figcaption>${esc(p.cover_credit)}</figcaption>` : ''}</figure>` : ''}
+${p.cover ? `<figure class="cover"><img src="${esc(p.cover)}" alt="${esc(p.title)}">${p.cover_credit ? `<figcaption>${p.cover_credit_url ? `<a href="${esc(p.cover_credit_url)}" target="_blank" rel="noopener">${esc(p.cover_credit)}</a>` : esc(p.cover_credit)}</figcaption>` : ''}</figure>` : ''}
 ${spotifyEmbed(p.spotify)}
 <div class="body">${mdToHtml(p.body)}</div>
 <a class="backlink" href="/#posts">← 返回文章列表</a></article></main>`));
