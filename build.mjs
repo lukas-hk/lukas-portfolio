@@ -24,6 +24,17 @@ function parsePost(file) {
   const { meta, body } = parseFrontmatter(raw);
   return { slug: file.replace(/\.md$/, ''), ...meta, body };
 }
+function readCollection(dirName) {
+  const dir = path.join(root, 'content', dirName);
+  if (!fs.existsSync(dir)) return [];
+  return fs.readdirSync(dir).filter(f => f.endsWith('.md'))
+    .map(f => parseFrontmatter(fs.readFileSync(path.join(dir, f), 'utf8')).meta)
+    .filter(x => x.title || x.image || x.url)
+    .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+}
+const columnItems = [...readCollection('column'), ...(Array.isArray(site.fanpiece) ? site.fanpiece : [])];
+const workItems = [...readCollection('works'), ...(Array.isArray(site.posters) ? site.posters : [])];
+const galleryItems = [...readCollection('gallery'), ...(Array.isArray(site.travel) ? site.travel : [])];
 const categoriesDir = path.join(root, 'content/categories');
 const managedCategories = fs.existsSync(categoriesDir)
   ? fs.readdirSync(categoriesDir).filter(f => f.endsWith('.md'))
@@ -406,11 +417,14 @@ document.addEventListener('DOMContentLoaded',function(){
   if(wanted)apply(wanted);
 });
 </script>` : '';
-const fanCards = site.fanpiece.map(a => `<div class="card"><div class="meta">專欄 · ${esc(a.date)}</div>
-<h3><a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.title)}</a></h3>
-<a class="readmore" href="${esc(a.url)}" target="_blank" rel="noopener">閱讀全文 →</a></div>`).join('');
-const gallery = items => `<div class="gallery">${items.map(i =>
-  `<figure><div class="ph"><img src="${esc(i.image)}" alt="${esc(i.caption)}" loading="lazy"></div><figcaption>${esc(i.caption)}</figcaption></figure>`).join('')}</div>`;
+const fanCards = columnItems.map(a => `<div class="card${a.image ? ' has-cover' : ''}">${a.image ? `<a class="cover" href="${esc(a.url)}" target="_blank" rel="noopener"><img src="${esc(a.image)}" alt="${esc(a.title)}" loading="lazy"></a>` : ''}<div class="card-body"><div class="meta">專欄${a.date ? ` · ${esc(a.date)}` : ''}</div>
+<h3><a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.title)}</a></h3>${a.description ? `<p>${esc(a.description)}</p>` : ''}
+<a class="readmore" href="${esc(a.url)}" target="_blank" rel="noopener">閱讀全文 →</a></div></div>`).join('');
+const gallery = items => `<div class="gallery">${items.filter(i => i.image).map(i => {
+  const label = [i.title, i.caption].filter(Boolean).join(' — ');
+  const img = `<div class="ph"><img src="${esc(i.image)}" alt="${esc(label)}" loading="lazy"></div>`;
+  return `<figure>${i.url ? `<a href="${esc(i.url)}" target="_blank" rel="noopener">${img}</a>` : img}${label ? `<figcaption>${esc(label)}</figcaption>` : ''}</figure>`;
+}).join('')}</div>`;
 const emptyBox = '<div class="empty">敬請期待</div>';
 
 const index = layout('首頁', `
@@ -422,11 +436,11 @@ ${sectionHead('02', 'posts', '文章', 'STORIES')}
 ${filterBar}
 ${posts.length ? `<div class="grid" id="post-grid">${postCards}</div>` : emptyBox}
 ${sectionHead('03', 'column', '專欄', 'COLUMN')}
-${site.fanpiece.length ? `<div class="grid">${fanCards}</div>` : emptyBox}
+${columnItems.length ? `<div class="grid">${fanCards}</div>` : emptyBox}
 ${sectionHead('04', 'posters', '作品', 'WORKS')}
-${site.posters.length ? gallery(site.posters) : emptyBox}
+${workItems.length ? gallery(workItems) : emptyBox}
 ${sectionHead('05', 'travel', '影像', 'GALLERY')}
-${site.travel.length ? gallery(site.travel) : emptyBox}
+${galleryItems.length ? gallery(galleryItems) : emptyBox}
 ${sectionHead('06', 'submit', '投稿', 'SUBMIT')}
 <div class="submit-cta">
 <p>如果你也有故事想說，歡迎投稿，經站主批核後刊登。</p>

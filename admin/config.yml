@@ -53,35 +53,54 @@ collections:
     summary: "{{title}}"
     fields:
       - { label: 分類名稱, name: title, widget: string, hint: "例如：音樂、旅行、生活。改名之後，舊文章要重新揀過新分類名先會跟住改。" }
+  - name: column
+    label: 專欄
+    label_singular: 專欄文章
+    folder: content/column
+    create: true
+    slug: "column-{{year}}{{month}}{{day}}-{{hour}}{{minute}}{{second}}"
+    summary: "{{title}}"
+    fields:
+      - { label: 標題, name: title, widget: string }
+      - { label: 日期, name: date, widget: datetime, format: "YYYY-MM-DD", required: false }
+      - { label: 連結, name: url, widget: string, hint: "貼專欄文章網址，訪客撳標題會去嗰度。" }
+      - { label: 簡介, name: description, widget: text, required: false }
+      - { label: 圖片, name: image, widget: image, required: false, hint: "可留空；有圖會顯示喺專欄卡片上面。" }
+  - name: works
+    label: 作品
+    label_singular: 作品
+    folder: content/works
+    create: true
+    slug: "work-{{year}}{{month}}{{day}}-{{hour}}{{minute}}{{second}}"
+    summary: "{{title}}"
+    fields:
+      - { label: 標題, name: title, widget: string }
+      - { label: 圖片, name: image, widget: image, hint: "上載作品圖片，網站「作品」欄目會顯示。" }
+      - { label: 說明, name: caption, widget: text, required: false }
+      - { label: 連結, name: url, widget: string, required: false, hint: "可留空；填咗訪客撳作品會去嗰個網址。" }
+      - { label: 日期, name: date, widget: datetime, format: "YYYY-MM-DD", required: false }
+  - name: gallery
+    label: 影像
+    label_singular: 影像
+    folder: content/gallery
+    create: true
+    slug: "photo-{{year}}{{month}}{{day}}-{{hour}}{{minute}}{{second}}"
+    summary: "{{title}}"
+    fields:
+      - { label: 標題, name: title, widget: string }
+      - { label: 圖片, name: image, widget: image, hint: "上載相片，網站「影像」欄目會顯示，撳相可以放大。" }
+      - { label: 說明, name: caption, widget: text, required: false }
+      - { label: 日期, name: date, widget: datetime, format: "YYYY-MM-DD", required: false }
   - name: site
     label: 網站設定
     files:
       - name: site
-        label: 基本資料同作品
+        label: 基本資料
         file: content/site.json
         fields:
           - { label: 網站名, name: name, widget: string }
           - { label: 標語, name: tagline, widget: string }
           - { label: 關於我, name: about, widget: text }
-          - label: 專欄文章
-            name: fanpiece
-            widget: list
-            fields:
-              - { label: 標題, name: title, widget: string }
-              - { label: 日期, name: date, widget: string }
-              - { label: 連結, name: url, widget: string }
-          - label: 作品
-            name: posters
-            widget: list
-            fields:
-              - { label: 圖片, name: image, widget: image }
-              - { label: 說明, name: caption, widget: string }
-          - label: 影像
-            name: travel
-            widget: list
-            fields:
-              - { label: 圖片, name: image, widget: image }
-              - { label: 說明, name: caption, widget: string }
           - label: Spotify 音樂
             name: spotify
             widget: string
