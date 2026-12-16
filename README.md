@@ -1,13 +1,13 @@
 # Lukas.story
 
-個人作品集網站：寫作、FanPiece「山羊足球GOAT」、My Little Airport 歌詞海報、旅行影像，連投稿入口。
+個人網站（內容敬請期待），連投稿入口。
 GitHub + Vercel 免費托管，Decap CMS 後台自己出文，唔使用 Supabase。
 
 ## 部署到 Vercel（一次性，Lukas 本人做）
 
 1. 去 https://vercel.com 登入 → Add New Project → Import `lukas-hk/lukas-portfolio`
 2. Framework Preset 揀 Other，Build Command 同 Output Directory 用 repo 入面 `vercel.json` 預設（`npm run build` / `dist`），唔使改
-3. Deploy。完成後網站地址預計係 `https://lukas-portfolio.vercel.app`（如果俾人用咗，Vercel 會俾另一個名，記得同步改 `admin/config.yml` 嘅 `base_url`）
+3. Deploy。完成後網站地址預計係 `https://lukas-story.vercel.app`（如果俾人用咗，Vercel 會俾另一個名，記得同步改 `admin/config.yml` 嘅 `base_url`）
 4. 唔好開啟 Vercel 數據訓練相關選項（跟之前球神設定一樣）
 
 ## 開通後台登入（一次性，Lukas 本人做）
@@ -16,19 +16,19 @@ GitHub + Vercel 免費托管，Decap CMS 後台自己出文，唔使用 Supabase
 
 1. GitHub → Settings → Developer settings → OAuth Apps → New OAuth App
 2. Application name：`Lukas Portfolio CMS`
-3. Homepage URL：`https://lukas-portfolio.vercel.app`
-4. Authorization callback URL：`https://lukas-portfolio.vercel.app/api/callback`
+3. Homepage URL：`https://lukas-story.vercel.app`
+4. Authorization callback URL：`https://lukas-story.vercel.app/api/callback`
 5. 建立後抄低 Client ID，撳 Generate a new client secret 抄低 Client Secret
 6. Vercel → Project → Settings → Environment Variables，加兩個：
    - `GITHUB_OAUTH_CLIENT_ID`
    - `GITHUB_OAUTH_CLIENT_SECRET`
-7. Redeploy 一次，之後去 `https://lukas-portfolio.vercel.app/admin/` 用 GitHub 登入就入到後台
+7. Redeploy 一次，之後去 `https://lukas-story.vercel.app/admin/` 用 GitHub 登入就入到後台
 
 ## 自己出文
 
 入 `/admin/` → 文章 → New 文章 → 填標題、日期、分類、簡介、內容 → Publish。
 Decap 會將文章存入 GitHub repo，Vercel 自動重新部署，約一分鐘後網站更新。
-「網站設定」入面可以改關於我、FanPiece 連結、海報同旅行相。
+「網站設定」入面可以改關於我、專欄連結、作品同影像。
 
 ## 投稿批核
 

@@ -51,7 +51,7 @@ nav{max-width:960px;margin:auto;display:flex;gap:22px;align-items:center;padding
 nav .brand{font-weight:700;font-size:20px;color:var(--ink);margin-right:auto;letter-spacing:.08em}
 nav a{color:var(--ink);font-size:15px}
 .hero{position:relative;color:#fff;text-align:center}
-.hero img{width:100%;height:62vh;object-fit:cover;display:block;filter:brightness(.72)}
+.hero{min-height:62vh;background:linear-gradient(160deg,#3a4a63,#b3543f)}
 .hero .overlay{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:20px}
 .hero h1{font-size:clamp(34px,7vw,58px);margin:0;letter-spacing:.12em;text-shadow:0 2px 18px rgba(0,0,0,.5)}
 .hero p{font-style:italic;opacity:.95}
@@ -84,8 +84,8 @@ const layout = (title, body) => `<!DOCTYPE html>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;700&display=swap" rel="stylesheet">
 <style>${css}</style></head><body>
 <header><nav><a class="brand" href="/">${esc(site.name)}</a>
-<a href="/#about">關於我</a><a href="/#posts">文章</a><a href="/#fanpiece">山羊足球GOAT</a>
-<a href="/#posters">歌詞海報</a><a href="/#travel">旅行影像</a><a href="/submit.html">投稿</a></nav></header>
+<a href="/#about">關於我</a><a href="/#posts">文章</a><a href="/#column">專欄</a>
+<a href="/#posters">作品</a><a href="/#travel">影像</a><a href="/submit.html">投稿</a></nav></header>
 ${body}
 <footer>${esc(site.name)} © ${new Date().getFullYear()} · ${esc(site.tagline)}</footer>
 <div id="lightbox" onclick="this.style.display='none'"><img alt=""></div>
@@ -94,26 +94,25 @@ ${body}
 
 const postCards = posts.map(p => `<div class="card"><div class="meta">${esc(p.date)} · ${esc(p.category || '文章')}</div>
 <h3><a href="/posts/${p.slug}.html">${esc(p.title)}</a></h3><p>${esc(p.description || '')}</p></div>`).join('');
-const fanCards = site.fanpiece.map(a => `<div class="card"><div class="meta">${esc(a.date)} · FanPiece</div>
+const fanCards = site.fanpiece.map(a => `<div class="card"><div class="meta">${esc(a.date)} · 專欄</div>
 <h3><a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.title)}</a></h3></div>`).join('');
 const gallery = items => `<div class="gallery">${items.map(i =>
   `<figure><img src="${esc(i.image)}" alt="${esc(i.caption)}" loading="lazy"><figcaption>${esc(i.caption)}</figcaption></figure>`).join('')}</div>`;
 
 const index = layout('首頁', `
-<section class="hero"><img src="/images/hero-hk-dusk.jpg" alt="香港黃昏">
+<section class="hero">
 <div class="overlay"><h1>${esc(site.name)}</h1><p>${esc(site.tagline)}</p></div></section>
 <main>
 <h2 class="section" id="about">關於我</h2>
 <p>${esc(site.about)}</p>
 <h2 class="section" id="posts">文章</h2>
-<div class="grid">${postCards || '<p>暫時未有文章。</p>'}</div>
-<h2 class="section" id="fanpiece">山羊足球GOAT</h2>
-<p>我在 FanPiece 的足球專欄，以廣東話寫香港同世界足球。</p>
-<div class="grid">${fanCards}</div>
-<h2 class="section" id="posters">歌詞海報</h2>
-${gallery(site.posters)}
-<h2 class="section" id="travel">旅行影像</h2>
-${gallery(site.travel)}
+<div class="grid">${postCards || '<p>敬請期待。</p>'}</div>
+<h2 class="section" id="column">專欄</h2>
+<div class="grid">${fanCards || '<p>敬請期待。</p>'}</div>
+<h2 class="section" id="posters">作品</h2>
+${site.posters.length ? gallery(site.posters) : '<p>敬請期待。</p>'}
+<h2 class="section" id="travel">影像</h2>
+${site.travel.length ? gallery(site.travel) : '<p>敬請期待。</p>'}
 <h2 class="section">投稿</h2>
 <p>歡迎投稿，文章經站主批核後刊登。</p>
 <p><a class="btn" href="/submit.html">我要投稿</a></p>
