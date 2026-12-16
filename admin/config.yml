@@ -35,6 +35,7 @@ collections:
         widget: image
         required: false
         hint: "文章卡片同文章頁頂部會顯示；留空就唔顯示。"
+      - { label: 封面來源, name: cover_credit, widget: string, required: false, hint: "例如攝影師／來源／授權，文章頁封面下面會顯示。" }
       - label: 文章音樂（Spotify）
         name: spotify
         widget: string

@@ -137,6 +137,7 @@ article h1{font-size:clamp(30px,6vw,46px);font-weight:900;line-height:1.4;letter
 article .meta{font-family:"Noto Sans TC",sans-serif;font-size:13px;letter-spacing:.25em;color:var(--muted);text-align:center;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:10px 0;margin:0 0 40px}
 article .cover{margin:0 0 40px}
 article .cover img{width:100%;aspect-ratio:16/9;object-fit:cover}
+article .cover figcaption{font-size:12px;color:var(--muted);margin-top:8px;text-align:right}
 article .body{font-size:17.5px;line-height:2.1}
 article .body p{margin:0 0 1.4em}
 article .body>p:first-of-type::first-letter{font-size:54px;font-weight:900;line-height:1;float:left;padding:7px 12px 0 0;color:var(--accent)}
@@ -436,7 +437,7 @@ for (const p of posts) {
 ${p.category ? `<p class="kicker"><a href="${catLink(p.category)}">${esc(p.category)}</a></p>` : ''}
 <h1>${esc(p.title)}</h1>
 <p class="meta">${esc(p.date)}</p>
-${p.cover ? `<figure class="cover"><img src="${esc(p.cover)}" alt="${esc(p.title)}"></figure>` : ''}
+${p.cover ? `<figure class="cover"><img src="${esc(p.cover)}" alt="${esc(p.title)}">${p.cover_credit ? `<figcaption>${esc(p.cover_credit)}</figcaption>` : ''}</figure>` : ''}
 ${spotifyEmbed(p.spotify)}
 <div class="body">${mdToHtml(p.body)}</div>
 <a class="backlink" href="/#posts">← 返回文章列表</a></article></main>`));
