@@ -146,6 +146,10 @@ footer{text-align:center;color:var(--muted);padding:44px 20px 50px;border-top:4p
 footer .fname{font-size:20px;font-weight:900;color:var(--ink);letter-spacing:.14em;margin-bottom:8px}
 #lightbox{position:fixed;inset:0;background:rgba(16,13,10,.94);display:none;align-items:center;justify-content:center;z-index:50;cursor:zoom-out}
 #lightbox img{max-width:92vw;max-height:92vh}
+/* Spotify 播放器 */
+.spotify-box{max-width:760px;margin:34px 0 0;border:1px solid var(--ink);box-shadow:4px 4px 0 rgba(26,23,20,.14);background:var(--card);padding:14px}
+.spotify-box .spotify-label{font-family:"Noto Sans TC",sans-serif;font-size:11px;letter-spacing:.4em;color:var(--accent);font-weight:700;margin:0 0 10px}
+.spotify-box iframe{display:block;width:100%;border:0;border-radius:12px}
 /* 背景音樂播放器 */
 #player{position:fixed;left:18px;bottom:18px;z-index:40;display:flex;align-items:center;gap:12px;background:rgba(250,248,243,.96);backdrop-filter:blur(8px);border:1px solid var(--ink);box-shadow:4px 4px 0 rgba(26,23,20,.14);padding:10px 16px 10px 10px;max-width:min(360px,calc(100vw - 36px))}
 #player .disc{width:38px;height:38px;flex:none;border-radius:50%;background:radial-gradient(circle at center,var(--paper) 0 5px,var(--accent) 5px 8px,var(--ink) 8px 100%);position:relative}
@@ -229,6 +233,13 @@ ${playlist.length > 1 ? '<button class="next" aria-label="下一首"><svg viewBo
   }else show();
 })();
 </script>` : '';
+function spotifyEmbed(raw) {
+  const m = String(raw || '').trim().match(/(?:open\.spotify\.com\/(?:intl-[a-z-]+\/)?|spotify:)(track|album|playlist|artist|episode|show)[/:]([A-Za-z0-9]+)/);
+  if (!m) return '';
+  const height = (m[1] === 'track' || m[1] === 'episode') ? 152 : 352;
+  return `<div class="spotify-box"><p class="spotify-label">音樂 · MUSIC</p><iframe src="https://open.spotify.com/embed/${m[1]}/${m[2]}?utm_source=generator" height="${height}" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy" title="Spotify 播放器"></iframe></div>`;
+}
+const spotifyHtml = spotifyEmbed(site.spotify);
 const layout = (title, body, isHome = false) => `<!DOCTYPE html>
 <html lang="zh-Hant-HK"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -296,6 +307,7 @@ const index = layout('首頁', `
 <main>
 ${sectionHead('01', 'about', '關於我', 'ABOUT')}
 <div class="about"><p>${esc(site.about)}</p></div>
+${spotifyHtml}
 ${sectionHead('02', 'posts', '文章', 'STORIES')}
 ${filterBar}
 ${posts.length ? `<div class="grid" id="post-grid">${postCards}</div>` : emptyBox}

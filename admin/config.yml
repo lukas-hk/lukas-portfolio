@@ -69,6 +69,11 @@ collections:
             fields:
               - { label: 圖片, name: image, widget: image }
               - { label: 說明, name: caption, widget: string }
+          - label: Spotify 音樂
+            name: spotify
+            widget: string
+            required: false
+            hint: "貼 Spotify 歌／專輯／歌單連結，網站首頁會自動嵌入 Spotify 播放器（合法播放，唔使 mp3）。留空就唔顯示。"
           - label: 背景音樂
             name: music
             widget: list
