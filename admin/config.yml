@@ -69,3 +69,18 @@ collections:
             fields:
               - { label: 圖片, name: image, widget: image }
               - { label: 說明, name: caption, widget: string }
+          - label: 背景音樂
+            name: music
+            widget: list
+            hint: "加歌俾網站播放器，可以加多首，訪客撳播放先會播。上載 mp3 或者貼音樂檔案連結，二揀一。"
+            fields:
+              - { label: 歌名, name: title, widget: string }
+              - { label: 歌手, name: artist, widget: string, required: false }
+              - label: 音樂檔案（mp3）
+                name: file
+                widget: file
+                required: false
+                media_folder: public/music/uploads
+                public_folder: /music/uploads
+                hint: "上載 mp3 檔案；如果用下面連結，呢度留空。"
+              - { label: 音樂連結, name: url, widget: string, required: false, hint: "貼 mp3 直連網址；如果已上載檔案，呢度留空。" }

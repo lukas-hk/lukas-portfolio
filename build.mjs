@@ -146,6 +146,21 @@ footer{text-align:center;color:var(--muted);padding:44px 20px 50px;border-top:4p
 footer .fname{font-size:20px;font-weight:900;color:var(--ink);letter-spacing:.14em;margin-bottom:8px}
 #lightbox{position:fixed;inset:0;background:rgba(16,13,10,.94);display:none;align-items:center;justify-content:center;z-index:50;cursor:zoom-out}
 #lightbox img{max-width:92vw;max-height:92vh}
+/* 背景音樂播放器 */
+#player{position:fixed;left:18px;bottom:18px;z-index:40;display:flex;align-items:center;gap:12px;background:rgba(250,248,243,.96);backdrop-filter:blur(8px);border:1px solid var(--ink);box-shadow:4px 4px 0 rgba(26,23,20,.14);padding:10px 16px 10px 10px;max-width:min(360px,calc(100vw - 36px))}
+#player .disc{width:38px;height:38px;flex:none;border-radius:50%;background:radial-gradient(circle at center,var(--paper) 0 5px,var(--accent) 5px 8px,var(--ink) 8px 100%);position:relative}
+#player.playing .disc{animation:spin 3.2s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#player .info{min-width:0;line-height:1.35}
+#player .info .ptitle{font-weight:900;font-size:14.5px;letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#player .info .partist{font-family:"Noto Sans TC",sans-serif;font-size:11px;letter-spacing:.22em;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#player button{flex:none;background:none;border:none;cursor:pointer;color:var(--ink);padding:4px;display:flex;align-items:center}
+#player button:hover{color:var(--accent)}
+#player .toggle{width:34px;height:34px;border:1px solid var(--ink);border-radius:50%;justify-content:center}
+#player .toggle:hover{background:var(--accent);border-color:var(--accent);color:#fff}
+#player svg{width:15px;height:15px;fill:currentColor}
+body.has-player{padding-bottom:96px}
+@media(max-width:640px){#player{left:12px;bottom:12px;padding:8px 12px 8px 8px}#player .disc{width:32px;height:32px}}
 @media(max-width:640px){
   .masthead{padding-top:38px}
   .masthead .dateline{font-size:11px}
@@ -162,6 +177,58 @@ footer .fname{font-size:20px;font-weight:900;color:var(--ink);letter-spacing:.14
 
 const today = new Date();
 const dateLine = `${today.getFullYear()} 年 ${today.getMonth() + 1} 月 ${today.getDate()} 日`;
+const playlist = (Array.isArray(site.music) ? site.music : [])
+  .filter(m => m && (m.file || m.url))
+  .map(m => ({ title: m.title || '未命名', artist: m.artist || '', src: m.file || m.url }));
+const playerHtml = playlist.length ? `
+<div id="player" aria-label="背景音樂播放器">
+<div class="disc" aria-hidden="true"></div>
+<div class="info"><div class="ptitle"></div><div class="partist"></div></div>
+${playlist.length > 1 ? '<button class="prev" aria-label="上一首"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9.5 12z"/></svg></button>' : ''}
+<button class="toggle" aria-label="播放／暫停"><svg class="icon-play" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg><svg class="icon-pause" viewBox="0 0 24 24" style="display:none"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button>
+${playlist.length > 1 ? '<button class="next" aria-label="下一首"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l10.5-7z"/></svg></button>' : ''}
+</div>
+<script>
+(function(){
+  var tracks=${JSON.stringify(playlist).replace(/</g, '\\u003c')};
+  var box=document.getElementById('player');
+  var audio=new Audio(); audio.preload='none';
+  var idx=0;
+  var titleEl=box.querySelector('.ptitle'), artistEl=box.querySelector('.partist');
+  var playIcon=box.querySelector('.icon-play'), pauseIcon=box.querySelector('.icon-pause');
+  function show(){
+    titleEl.textContent=tracks[idx].title;
+    artistEl.textContent=tracks[idx].artist||'背景音樂';
+  }
+  function load(i, autoplay){
+    idx=(i+tracks.length)%tracks.length;
+    audio.src=tracks[idx].src;
+    show();
+    if(autoplay)audio.play().catch(function(){});
+  }
+  function save(){
+    try{sessionStorage.setItem('lukas-player',JSON.stringify({idx:idx,time:audio.currentTime,playing:!audio.paused}));}catch(e){}
+  }
+  box.querySelector('.toggle').onclick=function(){
+    if(audio.paused){if(!audio.src)load(idx,false);audio.play().catch(function(){});}
+    else audio.pause();
+  };
+  var prev=box.querySelector('.prev'), next=box.querySelector('.next');
+  if(prev)prev.onclick=function(){load(idx-1,!audio.paused);};
+  if(next)next.onclick=function(){load(idx+1,!audio.paused);};
+  audio.onplay=function(){box.classList.add('playing');playIcon.style.display='none';pauseIcon.style.display='';save();};
+  audio.onpause=function(){box.classList.remove('playing');playIcon.style.display='';pauseIcon.style.display='none';save();};
+  audio.onended=function(){if(tracks.length>1)load(idx+1,true);else{audio.currentTime=0;audio.play().catch(function(){});}};
+  audio.ontimeupdate=save;
+  var saved=null;
+  try{saved=JSON.parse(sessionStorage.getItem('lukas-player')||'null');}catch(e){}
+  if(saved&&tracks[saved.idx]){
+    load(saved.idx,false);
+    if(saved.time)audio.addEventListener('loadedmetadata',function(){audio.currentTime=saved.time;},{once:true});
+    if(saved.playing)audio.play().catch(function(){});
+  }else show();
+})();
+</script>` : '';
 const layout = (title, body, isHome = false) => `<!DOCTYPE html>
 <html lang="zh-Hant-HK"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -170,7 +237,7 @@ const layout = (title, body, isHome = false) => `<!DOCTYPE html>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;900&family=Noto+Sans+TC:wght@400;700&display=swap" rel="stylesheet">
-<style>${css}</style></head><body>
+<style>${css}</style></head><body${playlist.length ? ' class="has-player"' : ''}>
 ${isHome ? `<div class="masthead">
 <p class="kicker">LUKAS · STORY</p>
 <h1>${esc(site.name)}</h1>
@@ -183,7 +250,7 @@ ${isHome ? `<div class="masthead">
 ${body}
 <footer><div class="fname">${esc(site.name)}</div>
 <div>${esc(site.tagline)} · © ${today.getFullYear()}</div></footer>
-<div id="lightbox" onclick="this.style.display='none'"><img alt=""></div>
+<div id="lightbox" onclick="this.style.display='none'"><img alt=""></div>${playerHtml}
 <script>document.querySelectorAll('.gallery img').forEach(i=>i.onclick=()=>{const l=document.getElementById('lightbox');l.querySelector('img').src=i.src;l.style.display='flex'});</script>
 </body></html>`;
 
