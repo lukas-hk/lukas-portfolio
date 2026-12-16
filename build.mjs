@@ -388,23 +388,23 @@ const filterBar = allCategories.length ? `<div class="filters" id="post-filters"
 </div>
 <p id="post-empty" hidden>呢個分類暫時未有文章。</p>
 <script>
-(function(){
+document.addEventListener('DOMContentLoaded',function(){
   var chips=document.querySelectorAll('#post-filters .chip');
-  var cards=document.querySelectorAll('#post-grid .card');
   var empty=document.getElementById('post-empty');
   function apply(cat){
+    cat=String(cat==null?'':cat);
     var shown=0;
-    cards.forEach(function(card){
-      var show=!cat||card.dataset.category===cat;
+    document.querySelectorAll('#post-grid .card').forEach(function(card){
+      var show=!cat||String(card.dataset.category||'')===cat;
       card.hidden=!show; if(show)shown++;
     });
-    chips.forEach(function(chip){chip.classList.toggle('active',chip.dataset.filter===cat);});
+    chips.forEach(function(chip){chip.classList.toggle('active',String(chip.dataset.filter||'')===cat);});
     if(empty)empty.hidden=shown>0;
   }
   chips.forEach(function(chip){chip.onclick=function(){apply(chip.dataset.filter);};});
   var wanted=new URLSearchParams(location.search).get('category');
   if(wanted)apply(wanted);
-})();
+});
 </script>` : '';
 const fanCards = site.fanpiece.map(a => `<div class="card"><div class="meta">專欄 · ${esc(a.date)}</div>
 <h3><a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.title)}</a></h3>
