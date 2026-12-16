@@ -84,3 +84,12 @@ Lukas 喺 GitHub repo 嘅 Issues 度睇投稿：啱用就將內容貼入後台�
 npm run build
 npx serve dist
 ```
+
+## 加入主畫面（PWA）
+
+網站已支援 PWA，訪客可以將網站加入手機主畫面，之後撳圖示全螢幕開啟，好似 app 咁，唔使經 App Store，免費。
+
+- iPhone（Safari）：開網站 → 撳下面「分享」掣 → 拉落去揀「加入主畫面」→「加入」。主畫面會出現「世」字圖示，名叫「我的世界」。
+- Android（Chrome）：開網站 → 撳右上角「⋮」→「加入主畫面」或者「安裝應用程式」→ 確認。
+
+圖示檔案喺 `public/icons/`，設定喺 `public/manifest.webmanifest`，離線快取喺 `public/sw.js`。

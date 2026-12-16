@@ -363,9 +363,18 @@ function spotifyEmbed(raw, startRaw) {
 const spotifyHtml = spotifyEmbed(site.spotify, site.spotify_start);
 const layout = (title, body, isHome = false) => `<!DOCTYPE html>
 <html lang="zh-Hant-HK"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>${esc(title)}｜${esc(site.name)}</title>
 <meta name="description" content="${esc(site.tagline)}">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#faf8f3">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="我的世界">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;900&family=Noto+Sans+TC:wght@400;700&display=swap" rel="stylesheet">
@@ -384,6 +393,7 @@ ${body}
 <div>${esc(site.tagline)} · © ${today.getFullYear()}</div></footer>
 <div id="lightbox" onclick="this.style.display='none'"><img alt=""></div>${playerHtml}
 <script>document.querySelectorAll('.gallery img').forEach(i=>i.onclick=()=>{const l=document.getElementById('lightbox');l.querySelector('img').src=i.src;l.style.display='flex'});</script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}</script>
 </body></html>`;
 
 const sectionHead = (no, id, zh, en) => `<div class="section-head" id="${id}"><span class="no">${no}</span><h2>${zh}</h2><span class="en">${en}</span></div>`;
