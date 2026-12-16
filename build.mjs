@@ -155,6 +155,7 @@ footer .fname{font-size:20px;font-weight:900;color:var(--ink);letter-spacing:.14
 #lightbox img{max-width:92vw;max-height:92vh}
 /* Spotify 播放器 */
 .spotify-box{max-width:760px;margin:34px 0 0;border:1px solid var(--ink);box-shadow:4px 4px 0 rgba(26,23,20,.14);background:var(--card);padding:14px}
+article .spotify-box{max-width:none;margin:0 0 40px}
 .spotify-box .spotify-label{font-family:"Noto Sans TC",sans-serif;font-size:11px;letter-spacing:.4em;color:var(--accent);font-weight:700;margin:0 0 10px}
 .spotify-box iframe{display:block;width:100%;border:0;border-radius:12px}
 .spotify-box .chorus-btn{margin-top:12px;background:var(--paper);color:var(--ink);border:1px solid var(--ink);box-shadow:3px 3px 0 rgba(26,23,20,.14);font-family:"Noto Sans TC",sans-serif;font-size:13px;font-weight:700;letter-spacing:.28em;text-indent:.28em;padding:9px 22px;cursor:pointer;transition:all .2s}
@@ -436,6 +437,7 @@ ${p.category ? `<p class="kicker"><a href="${catLink(p.category)}">${esc(p.categ
 <h1>${esc(p.title)}</h1>
 <p class="meta">${esc(p.date)}</p>
 ${p.cover ? `<figure class="cover"><img src="${esc(p.cover)}" alt="${esc(p.title)}"></figure>` : ''}
+${spotifyEmbed(p.spotify)}
 <div class="body">${mdToHtml(p.body)}</div>
 <a class="backlink" href="/#posts">← 返回文章列表</a></article></main>`));
 }

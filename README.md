@@ -26,7 +26,7 @@ GitHub + Vercel 免費托管，Decap CMS 後台自己出文，唔使用 Supabase
 
 ## 自己出文
 
-入 `/admin/` → 文章 → New 文章 → 填標題、日期、分類、簡介、封面圖片（可留空）、內容 → Publish。
+入 `/admin/` → 文章 → New 文章 → 填標題、日期、分類、簡介、封面圖片（可留空）、文章音樂（Spotify，可留空）、內容 → Publish。
 Decap 會將文章存入 GitHub repo，Vercel 自動重新部署，約一分鐘後網站更新。
 「網站設定」入面可以改關於我、專欄連結、作品同影像。
 
@@ -53,6 +53,8 @@ Decap 會將文章存入 GitHub repo，Vercel 自動重新部署，約一分鐘�
 ## Spotify 音樂
 
 入 `/admin/` →「網站設定」→「基本資料同作品」→「Spotify 音樂」，貼 Spotify 歌／專輯／歌單連結 → Save → 狀態改 Ready → Publish now，約一分鐘後首頁「關於我」下面會出現 Spotify 播放器。留空就唔顯示。同 mp3 背景音樂播放器可以並存，互不影響。
+
+每篇文章亦可以有自己嘅音樂：入 `/admin/` →「文章」→ 揀文章 →「文章音樂（Spotify）」貼 Spotify 歌／專輯／歌單連結 → Save → 狀態改 Ready → Publish now，約一分鐘後嗰篇文章頁會出現播放器。留空就唔顯示，唔影響其他文章或者首頁音樂。
 
 ### 由副歌播
 

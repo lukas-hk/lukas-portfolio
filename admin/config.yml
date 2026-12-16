@@ -35,6 +35,11 @@ collections:
         widget: image
         required: false
         hint: "文章卡片同文章頁頂部會顯示；留空就唔顯示。"
+      - label: 文章音樂（Spotify）
+        name: spotify
+        widget: string
+        required: false
+        hint: "貼 Spotify 歌／專輯／歌單連結，文章頁會顯示 Spotify 播放器。留空就唔顯示。"
       - { label: 內容, name: body, widget: markdown }
   - name: categories
     label: 分類
