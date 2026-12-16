@@ -53,64 +53,147 @@ const posts = fs.readdirSync(path.join(root, 'content/posts'))
   .sort((a, b) => String(b.date).localeCompare(String(a.date)));
 
 const css = `
-:root{--ink:#2b2620;--paper:#f7f2ea;--accent:#b3543f;--muted:#8a7f70;--card:#fffdf8}
-*{box-sizing:border-box}body{margin:0;font-family:"Noto Serif TC",serif;background:var(--paper);color:var(--ink);line-height:1.9}
-a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
-header{position:sticky;top:0;background:rgba(247,242,234,.92);backdrop-filter:blur(6px);border-bottom:1px solid #e5dac8;z-index:10}
-nav{max-width:960px;margin:auto;display:flex;gap:22px;align-items:center;padding:14px 20px;flex-wrap:wrap}
-nav .brand{font-weight:700;font-size:20px;color:var(--ink);margin-right:auto;letter-spacing:.08em}
-nav a{color:var(--ink);font-size:15px}
-.hero{position:relative;color:#fff;text-align:center}
-.hero{min-height:62vh;background:linear-gradient(160deg,#3a4a63,#b3543f)}
-.hero .overlay{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:20px}
-.hero h1{font-size:clamp(34px,7vw,58px);margin:0;letter-spacing:.12em;text-shadow:0 2px 18px rgba(0,0,0,.5)}
-.hero p{font-style:italic;opacity:.95}
-main{max-width:960px;margin:auto;padding:36px 20px 70px}
-h2.section{font-size:26px;letter-spacing:.15em;border-bottom:2px solid var(--accent);display:inline-block;padding-bottom:4px;margin:44px 0 18px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:18px}
-.card{background:var(--card);border:1px solid #e8ddca;border-radius:12px;padding:20px;box-shadow:0 2px 10px rgba(90,70,40,.06)}
-.card .meta{color:var(--muted);font-size:13px}
-.filters{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 20px}
-.chip{font:inherit;font-size:14px;cursor:pointer;background:var(--card);color:var(--ink);border:1px solid #d8cbb2;border-radius:999px;padding:4px 18px}
+:root{--ink:#1a1714;--paper:#faf8f3;--accent:#b23a2e;--muted:#8b8175;--line:#ddd3c2;--card:#fffefa}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Noto Serif TC","Songti TC",serif;background:var(--paper);color:var(--ink);line-height:1.9;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+::selection{background:var(--accent);color:#fff}
+.sans{font-family:"Noto Sans TC",sans-serif}
+/* 報頭 */
+.masthead{text-align:center;padding:56px 20px 0;max-width:1100px;margin:auto}
+.masthead .kicker{font-family:"Noto Sans TC",sans-serif;font-size:12px;letter-spacing:.55em;text-indent:.55em;color:var(--accent);font-weight:700;margin:0 0 18px}
+.masthead h1{font-size:clamp(34px,7.5vw,72px);font-weight:900;line-height:1.25;letter-spacing:.06em;margin:0}
+.masthead .tagline{font-style:italic;font-size:clamp(15px,2.6vw,19px);letter-spacing:.35em;text-indent:.35em;color:#5c5347;margin:16px 0 26px}
+.masthead .dateline{display:flex;justify-content:space-between;gap:12px;font-family:"Noto Sans TC",sans-serif;font-size:12px;letter-spacing:.18em;color:var(--muted);border-top:1px solid var(--ink);padding:8px 2px 0;text-align:left}
+.masthead .dateline span:last-child{text-align:right}
+.rule-double{border-top:4px solid var(--ink);border-bottom:1px solid var(--ink);height:5px;max-width:1100px;margin:8px auto 0}
+/* 導覽 */
+header{position:sticky;top:0;background:rgba(250,248,243,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);z-index:10}
+nav{max-width:1100px;margin:auto;display:flex;gap:6px;align-items:center;padding:0 14px;overflow-x:auto;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav a{font-family:"Noto Sans TC",sans-serif;font-size:14px;letter-spacing:.22em;padding:13px 12px;white-space:nowrap;position:relative}
+nav a:hover{color:var(--accent)}
+nav a::after{content:"";position:absolute;left:12px;right:12px;bottom:8px;height:2px;background:var(--accent);transform:scaleX(0);transition:transform .25s}
+nav a:hover::after{transform:scaleX(1)}
+nav .brand{font-family:"Noto Serif TC",serif;font-weight:900;font-size:16px;letter-spacing:.1em;margin-right:auto;padding-left:2px}
+nav .brand::after{display:none}
+nav .submit-link{color:var(--accent);font-weight:700}
+main{max-width:1100px;margin:auto;padding:10px 20px 80px}
+/* 欄目標題 */
+.section-head{display:flex;align-items:baseline;gap:16px;margin:64px 0 26px;border-bottom:2px solid var(--ink);padding-bottom:10px}
+.section-head .no{font-family:"Noto Sans TC",sans-serif;font-size:13px;font-weight:700;color:var(--accent);letter-spacing:.2em}
+.section-head h2{font-size:clamp(24px,4.5vw,34px);font-weight:900;letter-spacing:.14em;margin:0;line-height:1.3}
+.section-head .en{margin-left:auto;font-family:"Noto Sans TC",sans-serif;font-size:11px;letter-spacing:.4em;color:var(--muted)}
+/* 關於我 */
+.about{max-width:760px;font-size:18px;line-height:2.15}
+.about p{margin:0 0 1em;white-space:pre-line}
+.about p:first-of-type::first-letter{font-size:52px;font-weight:900;line-height:1;float:left;padding:6px 12px 0 0;color:var(--accent)}
+/* 分類篩選 */
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 30px}
+.chip{font-family:"Noto Sans TC",sans-serif;font-size:13px;letter-spacing:.18em;cursor:pointer;background:transparent;color:var(--ink);border:1px solid var(--ink);border-radius:999px;padding:5px 20px 5px 22px;transition:all .2s}
 .chip:hover{border-color:var(--accent);color:var(--accent)}
-.chip.active{background:var(--accent);border-color:var(--accent);color:#fff}
+.chip.active{background:var(--ink);color:var(--paper)}
+.chip.active:hover{color:var(--paper)}
+#post-empty{color:var(--muted);font-style:italic}
+/* 文章卡片 */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:0;border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.card{background:transparent;border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:30px 28px 34px;transition:background .25s}
+.card:hover{background:var(--card)}
 .card[hidden]{display:none}
-.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
+.card .meta{font-family:"Noto Sans TC",sans-serif;font-size:12px;letter-spacing:.22em;color:var(--muted);margin-bottom:14px}
+.card .meta a{color:var(--accent);font-weight:700}
+.card .meta a:hover{text-decoration:underline}
+.card h3{font-size:24px;font-weight:900;line-height:1.45;letter-spacing:.03em;margin:0 0 12px}
+.card h3 a{background-image:linear-gradient(var(--accent),var(--accent));background-size:0 2px;background-repeat:no-repeat;background-position:0 100%;transition:background-size .3s}
+.card:hover h3 a{background-size:100% 2px}
+.card p{margin:0;color:#5c5347;font-size:15px;line-height:1.95;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.card .readmore{display:inline-block;margin-top:18px;font-family:"Noto Sans TC",sans-serif;font-size:12px;letter-spacing:.3em;color:var(--accent);font-weight:700}
+@media(min-width:760px){.grid .card:first-child{grid-column:span 2}.grid .card:first-child h3{font-size:36px}}
+.empty{border:1px dashed var(--line);padding:44px 20px;text-align:center;color:var(--muted);letter-spacing:.3em;text-indent:.3em;font-size:15px}
+.empty::before{content:"❦";display:block;font-size:22px;color:var(--accent);margin-bottom:10px;letter-spacing:0;text-indent:0}
+/* 影像 */
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:22px}
 .gallery figure{margin:0;cursor:zoom-in}
-.gallery img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:10px;display:block}
-.gallery figcaption{font-size:13px;color:var(--muted);text-align:center;padding-top:6px}
-article{max-width:720px;margin:auto}
-article img{max-width:100%;border-radius:10px}
-blockquote{border-left:3px solid var(--accent);margin:20px 0;padding:4px 18px;color:#5c5347;font-style:italic}
-footer{text-align:center;color:var(--muted);padding:34px 20px;border-top:1px solid #e5dac8;font-size:14px}
-.btn{display:inline-block;background:var(--accent);color:#fff;padding:10px 26px;border-radius:999px}
-.btn:hover{text-decoration:none;opacity:.9}
-input,textarea{width:100%;padding:11px;border:1px solid #d8cbb2;border-radius:8px;font:inherit;margin:6px 0 16px;background:#fff}
-label{font-size:14px;color:#5c5347}
-#lightbox{position:fixed;inset:0;background:rgba(20,16,12,.92);display:none;align-items:center;justify-content:center;z-index:50;cursor:zoom-out}
-#lightbox img{max-width:92vw;max-height:92vh;border-radius:8px}
+.gallery .ph{overflow:hidden}
+.gallery img{width:100%;aspect-ratio:4/5;object-fit:cover;display:block;filter:saturate(.92);transition:transform .5s,filter .5s}
+.gallery figure:hover img{transform:scale(1.04);filter:saturate(1.05)}
+.gallery figcaption{font-size:13px;color:var(--muted);padding-top:9px;letter-spacing:.08em;border-top:1px solid var(--line);margin-top:9px}
+/* 投稿 */
+.submit-cta{text-align:center;padding:20px 0 6px}
+.submit-cta p{font-size:17px;color:#5c5347}
+.btn{display:inline-block;background:var(--ink);color:var(--paper);font-family:"Noto Sans TC",sans-serif;font-size:14px;letter-spacing:.35em;text-indent:.35em;padding:14px 44px;border:1px solid var(--ink);transition:all .25s;cursor:pointer}
+.btn:hover{background:var(--accent);border-color:var(--accent);color:#fff}
+/* 文章頁 */
+article{max-width:720px;margin:auto;padding-top:36px}
+article .kicker{font-family:"Noto Sans TC",sans-serif;font-size:12px;letter-spacing:.35em;color:var(--accent);font-weight:700;text-align:center;margin:0 0 18px}
+article .kicker a:hover{text-decoration:underline}
+article h1{font-size:clamp(30px,6vw,46px);font-weight:900;line-height:1.4;letter-spacing:.04em;text-align:center;margin:0 0 22px}
+article .meta{font-family:"Noto Sans TC",sans-serif;font-size:13px;letter-spacing:.25em;color:var(--muted);text-align:center;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:10px 0;margin:0 0 40px}
+article .body{font-size:17.5px;line-height:2.1}
+article .body p{margin:0 0 1.4em}
+article .body>p:first-of-type::first-letter{font-size:54px;font-weight:900;line-height:1;float:left;padding:7px 12px 0 0;color:var(--accent)}
+article .body h2{font-size:24px;font-weight:900;letter-spacing:.08em;margin:1.8em 0 .8em}
+article img{max-width:100%;display:block;margin:0 auto}
+article figure{margin:2em 0}
+blockquote{border-left:3px solid var(--accent);margin:2em 0;padding:2px 0 2px 22px;color:#5c5347;font-style:italic;font-size:18px}
+.backlink{display:inline-block;margin-top:56px;font-family:"Noto Sans TC",sans-serif;font-size:13px;letter-spacing:.3em;color:var(--accent);font-weight:700}
+.backlink:hover{text-decoration:underline}
+input,textarea{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:0;font:inherit;font-size:16px;margin:6px 0 20px;background:var(--card);color:var(--ink)}
+input:focus,textarea:focus{outline:none;border-color:var(--accent)}
+label{font-family:"Noto Sans TC",sans-serif;font-size:13px;letter-spacing:.25em;color:#5c5347;font-weight:700}
+footer{text-align:center;color:var(--muted);padding:44px 20px 50px;border-top:4px double var(--ink);max-width:1100px;margin:auto;font-size:14px;letter-spacing:.12em}
+footer .fname{font-size:20px;font-weight:900;color:var(--ink);letter-spacing:.14em;margin-bottom:8px}
+#lightbox{position:fixed;inset:0;background:rgba(16,13,10,.94);display:none;align-items:center;justify-content:center;z-index:50;cursor:zoom-out}
+#lightbox img{max-width:92vw;max-height:92vh}
+@media(max-width:640px){
+  .masthead{padding-top:38px}
+  .masthead .dateline{font-size:11px}
+  nav .brand{display:none}
+  nav{justify-content:flex-start}
+  main{padding:6px 16px 64px}
+  .section-head{margin-top:48px}
+  .grid{grid-template-columns:1fr}
+  .card{padding:24px 20px 28px}
+  .about{font-size:16.5px}
+  article .body{font-size:16.5px}
+}
 `;
 
-const layout = (title, body) => `<!DOCTYPE html>
+const today = new Date();
+const dateLine = `${today.getFullYear()} 年 ${today.getMonth() + 1} 月 ${today.getDate()} 日`;
+const layout = (title, body, isHome = false) => `<!DOCTYPE html>
 <html lang="zh-Hant-HK"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)}｜${esc(site.name)}</title>
+<meta name="description" content="${esc(site.tagline)}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;900&family=Noto+Sans+TC:wght@400;700&display=swap" rel="stylesheet">
 <style>${css}</style></head><body>
+${isHome ? `<div class="masthead">
+<p class="kicker">LUKAS · STORY</p>
+<h1>${esc(site.name)}</h1>
+<p class="tagline">${esc(site.tagline)}</p>
+<div class="dateline"><span>香港 · HONG KONG</span><span>${dateLine}</span></div>
+</div><div class="rule-double"></div>` : ''}
 <header><nav><a class="brand" href="/">${esc(site.name)}</a>
 <a href="/#about">關於我</a><a href="/#posts">文章</a><a href="/#column">專欄</a>
-<a href="/#posters">作品</a><a href="/#travel">影像</a><a href="/submit.html">投稿</a></nav></header>
+<a href="/#posters">作品</a><a href="/#travel">影像</a><a class="submit-link" href="/submit.html">投稿</a></nav></header>
 ${body}
-<footer>${esc(site.name)} © ${new Date().getFullYear()} · ${esc(site.tagline)}</footer>
+<footer><div class="fname">${esc(site.name)}</div>
+<div>${esc(site.tagline)} · © ${today.getFullYear()}</div></footer>
 <div id="lightbox" onclick="this.style.display='none'"><img alt=""></div>
 <script>document.querySelectorAll('.gallery img').forEach(i=>i.onclick=()=>{const l=document.getElementById('lightbox');l.querySelector('img').src=i.src;l.style.display='flex'});</script>
 </body></html>`;
 
+const sectionHead = (no, id, zh, en) => `<div class="section-head" id="${id}"><span class="no">${no}</span><h2>${zh}</h2><span class="en">${en}</span></div>`;
+
 const allCategories = [...new Set([...managedCategories, ...posts.map(p => p.category).filter(Boolean)])];
 const catLink = c => `/?category=${encodeURIComponent(c)}#posts`;
-const postCards = posts.map(p => `<div class="card" data-category="${esc(p.category || '')}"><div class="meta">${esc(p.date)}${p.category ? ` · <a href="${catLink(p.category)}">${esc(p.category)}</a>` : ''}</div>
-<h3><a href="/posts/${p.slug}.html">${esc(p.title)}</a></h3><p>${esc(p.description || '')}</p></div>`).join('');
+const postCards = posts.map(p => `<div class="card" data-category="${esc(p.category || '')}"><div class="meta">${p.category ? `<a href="${catLink(p.category)}">${esc(p.category)}</a> · ` : ''}${esc(p.date)}</div>
+<h3><a href="/posts/${p.slug}.html">${esc(p.title)}</a></h3>${p.description ? `<p>${esc(p.description)}</p>` : ''}
+<a class="readmore" href="/posts/${p.slug}.html">閱讀全文 →</a></div>`).join('');
 const filterBar = allCategories.length ? `<div class="filters" id="post-filters">
 <button class="chip active" data-filter="">全部</button>${allCategories.map(c =>
   `<button class="chip" data-filter="${esc(c)}">${esc(c)}</button>`).join('')}
@@ -135,46 +218,56 @@ const filterBar = allCategories.length ? `<div class="filters" id="post-filters"
   if(wanted)apply(wanted);
 })();
 </script>` : '';
-const fanCards = site.fanpiece.map(a => `<div class="card"><div class="meta">${esc(a.date)} · 專欄</div>
-<h3><a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.title)}</a></h3></div>`).join('');
+const fanCards = site.fanpiece.map(a => `<div class="card"><div class="meta">專欄 · ${esc(a.date)}</div>
+<h3><a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.title)}</a></h3>
+<a class="readmore" href="${esc(a.url)}" target="_blank" rel="noopener">閱讀全文 →</a></div>`).join('');
 const gallery = items => `<div class="gallery">${items.map(i =>
-  `<figure><img src="${esc(i.image)}" alt="${esc(i.caption)}" loading="lazy"><figcaption>${esc(i.caption)}</figcaption></figure>`).join('')}</div>`;
+  `<figure><div class="ph"><img src="${esc(i.image)}" alt="${esc(i.caption)}" loading="lazy"></div><figcaption>${esc(i.caption)}</figcaption></figure>`).join('')}</div>`;
+const emptyBox = '<div class="empty">敬請期待</div>';
 
 const index = layout('首頁', `
-<section class="hero">
-<div class="overlay"><h1>${esc(site.name)}</h1><p>${esc(site.tagline)}</p></div></section>
 <main>
-<h2 class="section" id="about">關於我</h2>
-<p>${esc(site.about)}</p>
-<h2 class="section" id="posts">文章</h2>
+${sectionHead('01', 'about', '關於我', 'ABOUT')}
+<div class="about"><p>${esc(site.about)}</p></div>
+${sectionHead('02', 'posts', '文章', 'STORIES')}
 ${filterBar}
-<div class="grid" id="post-grid">${postCards || '<p>敬請期待。</p>'}</div>
-<h2 class="section" id="column">專欄</h2>
-<div class="grid">${fanCards || '<p>敬請期待。</p>'}</div>
-<h2 class="section" id="posters">作品</h2>
-${site.posters.length ? gallery(site.posters) : '<p>敬請期待。</p>'}
-<h2 class="section" id="travel">影像</h2>
-${site.travel.length ? gallery(site.travel) : '<p>敬請期待。</p>'}
-<h2 class="section">投稿</h2>
-<p>歡迎投稿，文章經站主批核後刊登。</p>
+${posts.length ? `<div class="grid" id="post-grid">${postCards}</div>` : emptyBox}
+${sectionHead('03', 'column', '專欄', 'COLUMN')}
+${site.fanpiece.length ? `<div class="grid">${fanCards}</div>` : emptyBox}
+${sectionHead('04', 'posters', '作品', 'WORKS')}
+${site.posters.length ? gallery(site.posters) : emptyBox}
+${sectionHead('05', 'travel', '影像', 'GALLERY')}
+${site.travel.length ? gallery(site.travel) : emptyBox}
+${sectionHead('06', 'submit', '投稿', 'SUBMIT')}
+<div class="submit-cta">
+<p>如果你也有故事想說，歡迎投稿，經站主批核後刊登。</p>
 <p><a class="btn" href="/submit.html">我要投稿</a></p>
-</main>`);
+</div>
+</main>`, true);
 fs.writeFileSync(path.join(dist, 'index.html'), index);
 
 for (const p of posts) {
   fs.writeFileSync(path.join(dist, 'posts', p.slug + '.html'), layout(p.title, `
-<main><article><p class="meta" style="color:var(--muted)">${esc(p.date)}${p.category ? ` · <a href="${catLink(p.category)}">${esc(p.category)}</a>` : ''}</p>
-<h1>${esc(p.title)}</h1>${mdToHtml(p.body)}
-<p style="margin-top:44px"><a href="/#posts">← 返回文章列表</a></p></article></main>`));
+<main><article>
+${p.category ? `<p class="kicker"><a href="${catLink(p.category)}">${esc(p.category)}</a></p>` : ''}
+<h1>${esc(p.title)}</h1>
+<p class="meta">${esc(p.date)}</p>
+<div class="body">${mdToHtml(p.body)}</div>
+<a class="backlink" href="/#posts">← 返回文章列表</a></article></main>`));
 }
 
 fs.writeFileSync(path.join(dist, 'submit.html'), layout('投稿', `
-<main><article><h1>投稿</h1>
+<main><article>
+<p class="kicker">SUBMIT</p>
+<h1>投稿</h1>
+<p class="meta">經站主批核後刊登</p>
+<div class="body">
 <p>歡迎投稿俾 ${esc(site.name)}。填好下面表格，撳「送出投稿」會開啟 GitHub 投稿頁，確認內容後送出；所有投稿經站主批核，先會刊登。</p>
+</div>
 <label>你嘅名字／筆名</label><input id="author" placeholder="例如：阿明">
 <label>文章標題</label><input id="title" placeholder="文章標題">
 <label>文章內容</label><textarea id="body" rows="14" placeholder="喺度寫你嘅文章……"></textarea>
-<p><button class="btn" style="border:0;cursor:pointer;font:inherit" onclick="submitPost()">送出投稿</button></p>
+<p style="text-align:center"><button class="btn" onclick="submitPost()">送出投稿</button></p>
 <script>
 function submitPost(){
   const a=document.getElementById('author').value.trim();
