@@ -36,8 +36,8 @@ collections:
         widget: image
         required: false
         hint: "文章卡片同文章頁頂部會顯示；留空就唔顯示。"
-      - { label: 封面來源, name: cover_credit, widget: string, required: false, hint: "簡短寫就得，例如「攝影：yk · CC BY-SA 3.0」，會以細字顯示喺封面右下角。" }
-      - { label: 封面來源連結, name: cover_credit_url, widget: string, required: false, hint: "來源頁網址，撳封面右下角細字會去嗰度。" }
+      - { label: 封面來源, name: cover_credit, widget: string, required: false, hint: "簡短寫就得，例如「攝影：yk · CC BY-SA 3.0」，會以細字顯示喺封面下面右邊。" }
+      - { label: 封面來源連結, name: cover_credit_url, widget: string, required: false, hint: "來源頁網址，撳封面下面右邊細字會去嗰度。" }
       - label: 文章音樂（Spotify）
         name: spotify
         widget: string

@@ -137,9 +137,9 @@ article .kicker a:hover{text-decoration:underline}
 article h1{font-size:clamp(30px,6vw,46px);font-weight:900;line-height:1.4;letter-spacing:.04em;text-align:center;margin:0 0 22px}
 article .meta{font-family:"Noto Sans TC",sans-serif;font-size:13px;letter-spacing:.25em;color:var(--muted);text-align:center;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:10px 0;margin:0 0 40px}
 article .meta .author{color:var(--accent);font-weight:700}
-article .cover{margin:0 0 40px;position:relative}
+article .cover{margin:0 0 40px}
 article .cover img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
-article .cover figcaption{position:absolute;right:10px;bottom:10px;font-family:"Noto Sans TC",sans-serif;font-size:10px;letter-spacing:.08em;color:rgba(255,255,255,.92);background:rgba(26,23,20,.45);padding:2px 9px;border-radius:999px;line-height:1.7}
+article .cover figcaption{margin-top:8px;text-align:right;font-family:"Noto Sans TC",sans-serif;font-size:11px;letter-spacing:.06em;color:var(--muted);line-height:1.6}
 article .cover figcaption a{color:inherit}
 article .cover figcaption a:hover{text-decoration:underline}
 article .body{font-size:17.5px;line-height:2.1}
