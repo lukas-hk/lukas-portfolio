@@ -39,7 +39,7 @@ collections:
     slug: "category-{{year}}{{month}}{{day}}-{{hour}}{{minute}}{{second}}"
     summary: "{{title}}"
     fields:
-      - { label: 分類名稱, name: title, widget: string, hint: "例如：音樂、旅行、隨筆。改名之後，舊文章要重新揀過新分類名先會跟住改。" }
+      - { label: 分類名稱, name: title, widget: string, hint: "例如：音樂、旅行、生活。改名之後，舊文章要重新揀過新分類名先會跟住改。" }
   - name: site
     label: 網站設定
     files:
