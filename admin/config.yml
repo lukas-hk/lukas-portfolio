@@ -1,0 +1,53 @@
+backend:
+  name: github
+  repo: lukas-hk/lukas-portfolio
+  branch: main
+  base_url: https://lukas-portfolio.vercel.app
+  auth_endpoint: api/auth
+
+publish_mode: editorial_workflow
+media_folder: public/images/uploads
+public_folder: /images/uploads
+locale: zh_Hant
+
+collections:
+  - name: posts
+    label: 文章
+    folder: content/posts
+    create: true
+    slug: "{{year}}-{{month}}-{{day}}-{{slug}}"
+    fields:
+      - { label: 標題, name: title, widget: string }
+      - { label: 日期, name: date, widget: datetime, format: "YYYY-MM-DD" }
+      - { label: 分類, name: category, widget: string, default: 隨筆 }
+      - { label: 簡介, name: description, widget: text, required: false }
+      - { label: 內容, name: body, widget: markdown }
+  - name: site
+    label: 網站設定
+    files:
+      - name: site
+        label: 基本資料同作品
+        file: content/site.json
+        fields:
+          - { label: 網站名, name: name, widget: string }
+          - { label: 標語, name: tagline, widget: string }
+          - { label: 關於我, name: about, widget: text }
+          - label: FanPiece 文章
+            name: fanpiece
+            widget: list
+            fields:
+              - { label: 標題, name: title, widget: string }
+              - { label: 日期, name: date, widget: string }
+              - { label: 連結, name: url, widget: string }
+          - label: 歌詞海報
+            name: posters
+            widget: list
+            fields:
+              - { label: 圖片, name: image, widget: image }
+              - { label: 說明, name: caption, widget: string }
+          - label: 旅行影像
+            name: travel
+            widget: list
+            fields:
+              - { label: 圖片, name: image, widget: image }
+              - { label: 說明, name: caption, widget: string }
