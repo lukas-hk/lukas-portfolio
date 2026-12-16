@@ -19,6 +19,7 @@ collections:
     slug: "{{year}}-{{month}}-{{day}}-{{slug}}"
     fields:
       - { label: 標題, name: title, widget: string }
+      - { label: 作者, name: author, widget: string, default: Lukas, hint: "首頁文章卡片同文章頁標題下面會顯示「文／作者名」。投稿文章可以改做投稿者個名。" }
       - { label: 日期, name: date, widget: datetime, format: "YYYY-MM-DD" }
       - label: 分類
         name: category
