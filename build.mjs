@@ -210,7 +210,32 @@ body.has-player{padding-bottom:96px}
 `;
 
 const today = new Date();
-const dateLine = `${today.getFullYear()} 年 ${today.getMonth() + 1} 月 ${today.getDate()} 日`;
+// 首頁報頭日期：build 時先填香港日期作後備，訪客開頁後再由瀏覽器即時更新，唔使重新部署。
+const hkDateParts = new Intl.DateTimeFormat('zh-Hant-HK', {
+  timeZone: 'Asia/Hong_Kong', year: 'numeric', month: 'numeric', day: 'numeric', weekday: 'long'
+}).formatToParts(today);
+const hkPart = type => hkDateParts.find(part => part.type === type)?.value || '';
+const dateLine = `${hkPart('year')} 年 ${hkPart('month')} 月 ${hkPart('day')} 日 · ${hkPart('weekday')}`;
+const liveDateScript = `<script>
+(function(){
+  var el=document.getElementById('hk-date');
+  if(!el)return;
+  var formatter=new Intl.DateTimeFormat('zh-Hant-HK',{
+    timeZone:'Asia/Hong_Kong',year:'numeric',month:'numeric',day:'numeric',weekday:'long'
+  });
+  function update(){
+    var parts=formatter.formatToParts(new Date());
+    function part(type){
+      for(var i=0;i<parts.length;i++)if(parts[i].type===type)return parts[i].value;
+      return '';
+    }
+    el.textContent=part('year')+' 年 '+part('month')+' 月 '+part('day')+' 日 · '+part('weekday');
+  }
+  update();
+  // 每分鐘檢查一次；頁面開住跨過香港午夜，日期都會自動轉新一日。
+  setInterval(update,60000);
+})();
+</script>`;
 const playlist = (Array.isArray(site.music) ? site.music : [])
   .filter(m => m && (m.file || m.url))
   .map(m => ({ title: m.title || '未命名', artist: m.artist || '', src: m.file || m.url }));
@@ -383,7 +408,7 @@ ${isHome ? `<div class="masthead">
 <p class="kicker">LUKAS · STORY</p>
 <h1>${esc(site.name)}</h1>
 <p class="tagline">${esc(site.tagline)}</p>
-<div class="dateline"><span>香港 · HONG KONG</span><span>${dateLine}</span></div>
+<div class="dateline"><span>香港 · HONG KONG</span><span id="hk-date">${dateLine}</span></div>
 </div><div class="rule-double"></div>` : ''}
 <header><nav><a class="brand" href="/">${esc(site.name)}</a>
 <a href="/#about">關於我</a><a href="/#posts">文章</a><a href="/#column">專欄</a>
@@ -394,6 +419,7 @@ ${body}
 <div id="lightbox" onclick="this.style.display='none'"><img alt=""></div>${playerHtml}
 <script>document.querySelectorAll('.gallery img').forEach(i=>i.onclick=()=>{const l=document.getElementById('lightbox');l.querySelector('img').src=i.src;l.style.display='flex'});</script>
 <script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}</script>
+${isHome ? liveDateScript : ''}
 </body></html>`;
 
 const sectionHead = (no, id, zh, en) => `<div class="section-head" id="${id}"><span class="no">${no}</span><h2>${zh}</h2><span class="en">${en}</span></div>`;
