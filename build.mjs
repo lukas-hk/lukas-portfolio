@@ -150,6 +150,10 @@ footer .fname{font-size:20px;font-weight:900;color:var(--ink);letter-spacing:.14
 .spotify-box{max-width:760px;margin:34px 0 0;border:1px solid var(--ink);box-shadow:4px 4px 0 rgba(26,23,20,.14);background:var(--card);padding:14px}
 .spotify-box .spotify-label{font-family:"Noto Sans TC",sans-serif;font-size:11px;letter-spacing:.4em;color:var(--accent);font-weight:700;margin:0 0 10px}
 .spotify-box iframe{display:block;width:100%;border:0;border-radius:12px}
+.spotify-box .chorus-btn{margin-top:12px;background:var(--paper);color:var(--ink);border:1px solid var(--ink);box-shadow:3px 3px 0 rgba(26,23,20,.14);font-family:"Noto Sans TC",sans-serif;font-size:13px;font-weight:700;letter-spacing:.28em;text-indent:.28em;padding:9px 22px;cursor:pointer;transition:all .2s}
+.spotify-box .chorus-btn:hover{background:var(--accent);border-color:var(--accent);color:#fff}
+.spotify-box .chorus-btn:disabled{opacity:.55;cursor:wait}
+.spotify-box .chorus-hint{font-family:"Noto Sans TC",sans-serif;font-size:12px;letter-spacing:.12em;color:var(--muted);margin:8px 0 0}
 /* 背景音樂播放器 */
 #player{position:fixed;left:18px;bottom:18px;z-index:40;display:flex;align-items:center;gap:12px;background:rgba(250,248,243,.96);backdrop-filter:blur(8px);border:1px solid var(--ink);box-shadow:4px 4px 0 rgba(26,23,20,.14);padding:10px 16px 10px 10px;max-width:min(360px,calc(100vw - 36px))}
 #player .disc{width:38px;height:38px;flex:none;border-radius:50%;background:radial-gradient(circle at center,var(--paper) 0 5px,var(--accent) 5px 8px,var(--ink) 8px 100%);position:relative}
@@ -233,13 +237,104 @@ ${playlist.length > 1 ? '<button class="next" aria-label="下一首"><svg viewBo
   }else show();
 })();
 </script>` : '';
-function spotifyEmbed(raw) {
+function spotifyEmbed(raw, startRaw) {
   const m = String(raw || '').trim().match(/(?:open\.spotify\.com\/(?:intl-[a-z-]+\/)?|spotify:)(track|album|playlist|artist|episode|show)[/:]([A-Za-z0-9]+)/);
   if (!m) return '';
   const height = (m[1] === 'track' || m[1] === 'episode') ? 152 : 352;
-  return `<div class="spotify-box"><p class="spotify-label">音樂 · MUSIC</p><iframe src="https://open.spotify.com/embed/${m[1]}/${m[2]}?utm_source=generator" height="${height}" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy" title="Spotify 播放器"></iframe></div>`;
+  const iframe = `<iframe id="spotify-embed" src="https://open.spotify.com/embed/${m[1]}/${m[2]}?utm_source=generator" height="${height}" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy" title="Spotify 播放器"></iframe>`;
+  // 「由副歌播」只適用於單曲 + 後台填咗正數秒數；其餘情況維持原本 plain iframe，唔受影響。
+  const start = Math.floor(Number(startRaw));
+  if (m[1] !== 'track' || !Number.isFinite(start) || start <= 0) {
+    return `<div class="spotify-box"><p class="spotify-label">音樂 · MUSIC</p>${iframe}</div>`;
+  }
+  const mmss = `${Math.floor(start / 60)}:${String(start % 60).padStart(2, '0')}`;
+  // 策略（Spotify iFrame API，https://developer.spotify.com/documentation/embeds/references/iframe-api）：
+  // - 平時保留 plain iframe，API script 載入失敗都唔影響正常播放；
+  // - 第一次撳掣先 createController（options.startAt 會令 embed URL 帶 ?t=秒數），ready 後 seek()+play()；
+  // - 之後再撳就 seek()+play()，並用 playback_update 核對位置，跳唔到就 loadEntity(uri,false,startAt) 重載做後備；
+  // - API 未 ready 就撳：記住 pending，ready 後自動播；API 載入失敗／逾時：改 plain iframe src 加 &t=秒數，訪客撳播放器嘅 ▶ 就由嗰度播。
+  const script = `<script>
+(function(){
+  var START=${start}, URI='spotify:track:${m[2]}';
+  var btn=document.getElementById('spotify-chorus-btn');
+  var hint=document.getElementById('spotify-chorus-hint');
+  var frame=document.getElementById('spotify-embed');
+  if(!btn||!frame)return;
+  var api=null, controller=null, pending=false, apiFailed=false, fellBack=false;
+  var lastPos=null, verifyTimer=null, clickAt=0;
+  function setHint(t){ if(hint)hint.textContent=t; }
+  function plainFallback(){
+    // API 用唔到：將 plain iframe 指去帶 t=秒數嘅 embed，播放器本身照常運作。
+    if(frame&&frame.isConnected){
+      frame.src='https://open.spotify.com/embed/track/${m[2]}?utm_source=generator&t='+START;
+    }
+    btn.disabled=false;
+    setHint('已跳去副歌位置，撳播放器嘅 ▶ 就播。');
+  }
+  function verifySeek(){
+    // seek 喺官方文件主要寫 podcast episode；用 playback_update 位置核對，唔啱就重載後備一次。
+    clearTimeout(verifyTimer);
+    verifyTimer=setTimeout(function(){
+      if(fellBack||!controller)return;
+      var expected=START+(Date.now()-clickAt)/1000;
+      if(lastPos===null||Math.abs(lastPos/1000-expected)>10){
+        fellBack=true;
+        try{controller.loadEntity(URI,false,START);}catch(e){}
+        // loadEntity 重載後 ready 事件會再 seek+play（見下面 ready listener）。
+        pending=true;
+      }
+    },3500);
+  }
+  function chorusPlay(){
+    if(!controller)return;
+    clickAt=Date.now(); lastPos=null;
+    try{controller.seek(START);}catch(e){}
+    try{controller.play();}catch(e){}
+    btn.disabled=false;
+    setHint('');
+    verifySeek();
+  }
+  function initController(){
+    if(controller||!api)return;
+    var target=document.getElementById('spotify-embed');
+    if(!target){plainFallback();return;}
+    api.createController(target,{uri:URI,height:152,startAt:START},function(c){
+      controller=c;
+      c.addListener('ready',function(){ if(pending){pending=false;chorusPlay();} });
+      c.addListener('playback_update',function(e){
+        if(e&&e.data&&typeof e.data.position==='number')lastPos=e.data.position;
+      });
+      if(pending){ /* 等 ready 先播，確保 seek/play 唔會俾未載入完嘅 player 食咗 */ }
+    });
+  }
+  var prevReady=window.onSpotifyIframeApiReady;
+  window.onSpotifyIframeApiReady=function(IFrameAPI){
+    api=IFrameAPI;
+    if(prevReady)try{prevReady(IFrameAPI);}catch(e){}
+    if(pending)initController();
+  };
+  var s=document.createElement('script');
+  s.src='https://open.spotify.com/embed/iframe-api/v1';
+  s.async=true;
+  s.onerror=function(){ apiFailed=true; if(pending){pending=false;plainFallback();} };
+  document.head.appendChild(s);
+  btn.onclick=function(){
+    fellBack=false;
+    if(controller){chorusPlay();return;}
+    if(apiFailed){plainFallback();return;}
+    pending=true;
+    btn.disabled=true;
+    setHint('載入緊播放器…');
+    if(api)initController();
+    setTimeout(function(){
+      if(pending&&!controller){pending=false;apiFailed=true;plainFallback();}
+    },10000);
+  };
+})();
+</script>`;
+  return `<div class="spotify-box"><p class="spotify-label">音樂 · MUSIC</p>${iframe}<button type="button" class="chorus-btn" id="spotify-chorus-btn">▶ 由副歌播（${mmss}）</button><p class="chorus-hint" id="spotify-chorus-hint" aria-live="polite"></p></div>${script}`;
 }
-const spotifyHtml = spotifyEmbed(site.spotify);
+const spotifyHtml = spotifyEmbed(site.spotify, site.spotify_start);
 const layout = (title, body, isHome = false) => `<!DOCTYPE html>
 <html lang="zh-Hant-HK"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
