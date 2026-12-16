@@ -13,15 +13,33 @@ locale: zh_Hant
 collections:
   - name: posts
     label: 文章
+    label_singular: 文章
     folder: content/posts
     create: true
     slug: "{{year}}-{{month}}-{{day}}-{{slug}}"
     fields:
       - { label: 標題, name: title, widget: string }
       - { label: 日期, name: date, widget: datetime, format: "YYYY-MM-DD" }
-      - { label: 分類, name: category, widget: string, default: 隨筆 }
+      - label: 分類
+        name: category
+        widget: relation
+        collection: categories
+        search_fields: [title]
+        value_field: title
+        display_fields: [title]
+        required: false
+        hint: "喺度揀分類；未有嘅分類，先去左邊「分類」新增，發佈後再返嚟揀。"
       - { label: 簡介, name: description, widget: text, required: false }
       - { label: 內容, name: body, widget: markdown }
+  - name: categories
+    label: 分類
+    label_singular: 分類
+    folder: content/categories
+    create: true
+    slug: "category-{{year}}{{month}}{{day}}-{{hour}}{{minute}}{{second}}"
+    summary: "{{title}}"
+    fields:
+      - { label: 分類名稱, name: title, widget: string, hint: "例如：音樂、旅行、隨筆。改名之後，舊文章要重新揀過新分類名先會跟住改。" }
   - name: site
     label: 網站設定
     files:

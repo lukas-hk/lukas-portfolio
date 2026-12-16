@@ -10,16 +10,26 @@ fs.cpSync(path.join(root, 'admin'), path.join(dist, 'admin'), { recursive: true 
 
 const site = JSON.parse(fs.readFileSync(path.join(root, 'content/site.json'), 'utf8'));
 
-function parsePost(file) {
-  const raw = fs.readFileSync(path.join(root, 'content/posts', file), 'utf8');
-  const m = raw.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
+function parseFrontmatter(raw) {
+  const m = raw.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/);
   const meta = {};
   if (m) for (const line of m[1].split('\n')) {
     const i = line.indexOf(':');
-    if (i > 0) meta[line.slice(0, i).trim()] = line.slice(i + 1).trim();
+    if (i > 0) meta[line.slice(0, i).trim()] = line.slice(i + 1).trim().replace(/^["'](.*)["']$/, '$1');
   }
-  return { slug: file.replace(/\.md$/, ''), ...meta, body: m ? m[2] : raw };
+  return { meta, body: m ? m[2] : raw };
 }
+function parsePost(file) {
+  const raw = fs.readFileSync(path.join(root, 'content/posts', file), 'utf8');
+  const { meta, body } = parseFrontmatter(raw);
+  return { slug: file.replace(/\.md$/, ''), ...meta, body };
+}
+const categoriesDir = path.join(root, 'content/categories');
+const managedCategories = fs.existsSync(categoriesDir)
+  ? fs.readdirSync(categoriesDir).filter(f => f.endsWith('.md'))
+      .map(f => parseFrontmatter(fs.readFileSync(path.join(categoriesDir, f), 'utf8')).meta.title)
+      .filter(Boolean)
+  : [];
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function mdToHtml(md) {
   return md.split(/\n\n+/).map(block => {
@@ -60,6 +70,11 @@ h2.section{font-size:26px;letter-spacing:.15em;border-bottom:2px solid var(--acc
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:18px}
 .card{background:var(--card);border:1px solid #e8ddca;border-radius:12px;padding:20px;box-shadow:0 2px 10px rgba(90,70,40,.06)}
 .card .meta{color:var(--muted);font-size:13px}
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 20px}
+.chip{font:inherit;font-size:14px;cursor:pointer;background:var(--card);color:var(--ink);border:1px solid #d8cbb2;border-radius:999px;padding:4px 18px}
+.chip:hover{border-color:var(--accent);color:var(--accent)}
+.chip.active{background:var(--accent);border-color:var(--accent);color:#fff}
+.card[hidden]{display:none}
 .gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
 .gallery figure{margin:0;cursor:zoom-in}
 .gallery img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:10px;display:block}
@@ -92,8 +107,34 @@ ${body}
 <script>document.querySelectorAll('.gallery img').forEach(i=>i.onclick=()=>{const l=document.getElementById('lightbox');l.querySelector('img').src=i.src;l.style.display='flex'});</script>
 </body></html>`;
 
-const postCards = posts.map(p => `<div class="card"><div class="meta">${esc(p.date)} · ${esc(p.category || '文章')}</div>
+const allCategories = [...new Set([...managedCategories, ...posts.map(p => p.category).filter(Boolean)])];
+const catLink = c => `/?category=${encodeURIComponent(c)}#posts`;
+const postCards = posts.map(p => `<div class="card" data-category="${esc(p.category || '')}"><div class="meta">${esc(p.date)}${p.category ? ` · <a href="${catLink(p.category)}">${esc(p.category)}</a>` : ''}</div>
 <h3><a href="/posts/${p.slug}.html">${esc(p.title)}</a></h3><p>${esc(p.description || '')}</p></div>`).join('');
+const filterBar = allCategories.length ? `<div class="filters" id="post-filters">
+<button class="chip active" data-filter="">全部</button>${allCategories.map(c =>
+  `<button class="chip" data-filter="${esc(c)}">${esc(c)}</button>`).join('')}
+</div>
+<p id="post-empty" hidden>呢個分類暫時未有文章。</p>
+<script>
+(function(){
+  var chips=document.querySelectorAll('#post-filters .chip');
+  var cards=document.querySelectorAll('#post-grid .card');
+  var empty=document.getElementById('post-empty');
+  function apply(cat){
+    var shown=0;
+    cards.forEach(function(card){
+      var show=!cat||card.dataset.category===cat;
+      card.hidden=!show; if(show)shown++;
+    });
+    chips.forEach(function(chip){chip.classList.toggle('active',chip.dataset.filter===cat);});
+    if(empty)empty.hidden=shown>0;
+  }
+  chips.forEach(function(chip){chip.onclick=function(){apply(chip.dataset.filter);};});
+  var wanted=new URLSearchParams(location.search).get('category');
+  if(wanted)apply(wanted);
+})();
+</script>` : '';
 const fanCards = site.fanpiece.map(a => `<div class="card"><div class="meta">${esc(a.date)} · 專欄</div>
 <h3><a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.title)}</a></h3></div>`).join('');
 const gallery = items => `<div class="gallery">${items.map(i =>
@@ -106,7 +147,8 @@ const index = layout('首頁', `
 <h2 class="section" id="about">關於我</h2>
 <p>${esc(site.about)}</p>
 <h2 class="section" id="posts">文章</h2>
-<div class="grid">${postCards || '<p>敬請期待。</p>'}</div>
+${filterBar}
+<div class="grid" id="post-grid">${postCards || '<p>敬請期待。</p>'}</div>
 <h2 class="section" id="column">專欄</h2>
 <div class="grid">${fanCards || '<p>敬請期待。</p>'}</div>
 <h2 class="section" id="posters">作品</h2>
@@ -121,7 +163,7 @@ fs.writeFileSync(path.join(dist, 'index.html'), index);
 
 for (const p of posts) {
   fs.writeFileSync(path.join(dist, 'posts', p.slug + '.html'), layout(p.title, `
-<main><article><p class="meta" style="color:var(--muted)">${esc(p.date)} · ${esc(p.category || '')}</p>
+<main><article><p class="meta" style="color:var(--muted)">${esc(p.date)}${p.category ? ` · <a href="${catLink(p.category)}">${esc(p.category)}</a>` : ''}</p>
 <h1>${esc(p.title)}</h1>${mdToHtml(p.body)}
 <p style="margin-top:44px"><a href="/#posts">← 返回文章列表</a></p></article></main>`));
 }
