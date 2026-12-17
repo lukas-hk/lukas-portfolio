@@ -42,6 +42,7 @@ const managedCategories = fs.existsSync(categoriesDir)
       .filter(Boolean)
   : [];
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const displayDate = s => String(s || '').slice(0, 10);
 function mdToHtml(md) {
   return md.split(/\n\n+/).map(block => {
     block = block.trim();
@@ -426,7 +427,7 @@ const sectionHead = (no, id, zh, en) => `<div class="section-head" id="${id}"><s
 
 const allCategories = [...new Set([...managedCategories, ...posts.map(p => p.category).filter(Boolean)])];
 const catLink = c => `/?category=${encodeURIComponent(c)}#posts`;
-const postCards = posts.map(p => `<div class="card${p.cover ? ' has-cover' : ''}" data-category="${esc(p.category || '')}">${p.cover ? `<a class="cover" href="/posts/${p.slug}.html"><img src="${esc(p.cover)}" alt="${esc(p.title)}" loading="lazy"></a>` : ''}<div class="card-body"><div class="meta">${p.category ? `<a href="${catLink(p.category)}">${esc(p.category)}</a> · ` : ''}<span class="author">文／${esc(p.author || 'Lukas')}</span> · ${esc(p.date)}</div>
+const postCards = posts.map(p => `<div class="card${p.cover ? ' has-cover' : ''}" data-category="${esc(p.category || '')}">${p.cover ? `<a class="cover" href="/posts/${p.slug}.html"><img src="${esc(p.cover)}" alt="${esc(p.title)}" loading="lazy"></a>` : ''}<div class="card-body"><div class="meta">${p.category ? `<a href="${catLink(p.category)}">${esc(p.category)}</a> · ` : ''}<span class="author">文／${esc(p.author || 'Lukas')}</span> · ${esc(displayDate(p.date))}</div>
 <h3><a href="/posts/${p.slug}.html">${esc(p.title)}</a></h3>${p.description ? `<p>${esc(p.description)}</p>` : ''}
 <a class="readmore" href="/posts/${p.slug}.html">閱讀全文 →</a></div></div>`).join('');
 const filterBar = allCategories.length ? `<div class="filters" id="post-filters">
@@ -490,7 +491,7 @@ for (const p of posts) {
 <main><article>
 ${p.category ? `<p class="kicker"><a href="${catLink(p.category)}">${esc(p.category)}</a></p>` : ''}
 <h1>${esc(p.title)}</h1>
-<p class="meta"><span class="author">文／${esc(p.author || 'Lukas')}</span> · ${esc(p.date)}</p>
+<p class="meta"><span class="author">文／${esc(p.author || 'Lukas')}</span> · ${esc(displayDate(p.date))}</p>
 ${p.cover ? `<figure class="cover"><img src="${esc(p.cover)}" alt="${esc(p.title)}">${p.cover_credit ? `<figcaption>${p.cover_credit_url ? `<a href="${esc(p.cover_credit_url)}" target="_blank" rel="noopener">${esc(p.cover_credit)}</a>` : esc(p.cover_credit)}</figcaption>` : ''}</figure>` : ''}
 ${spotifyEmbed(p.spotify)}
 <div class="body">${mdToHtml(p.body)}</div>
