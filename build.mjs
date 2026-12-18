@@ -42,6 +42,24 @@ const managedCategories = fs.existsSync(categoriesDir)
       .filter(Boolean)
   : [];
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const SITE_URL = 'https://lukas-story.vercel.app';
+const absoluteUrl = value => new URL(String(value || '/'), SITE_URL + '/').href;
+const postUrl = post => absoluteUrl('/posts/' + encodeURIComponent(post.slug) + '.html');
+const plainText = value => String(value || '')
+  .replace(/!\[[^\]]*\]\([^)]+\)/g, ' ')
+  .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+  .replace(/[#>*_`~-]/g, ' ')
+  .replace(/\s+/g, ' ')
+  .trim();
+const excerpt = (value, max = 150) => {
+  const text = plainText(value);
+  return text.length > max ? text.slice(0, max - 1).trimEnd() + '…' : text;
+};
+const isoDate = value => {
+  const text = String(value || '').trim();
+  const match = text.match(/^(\d{4}-\d{2}-\d{2})(?:[ T](\d{2}:\d{2}))?/);
+  return match ? `${match[1]}T${match[2] || '00:00'}:00+08:00` : undefined;
+};
 const displayDate = s => String(s || '').slice(0, 10);
 function mdToHtml(md) {
   return md.split(/\n\n+/).map(block => {
@@ -387,11 +405,35 @@ function spotifyEmbed(raw, startRaw) {
   return `<div class="spotify-box"><p class="spotify-label">音樂 · MUSIC</p>${iframe}<button type="button" class="chorus-btn" id="spotify-chorus-btn">▶ 由副歌播（${mmss}）</button><p class="chorus-hint" id="spotify-chorus-hint" aria-live="polite"></p></div>${script}`;
 }
 const spotifyHtml = spotifyEmbed(site.spotify, site.spotify_start);
-const layout = (title, body, isHome = false) => `<!DOCTYPE html>
+const layout = (title, body, isHome = false, seo = {}) => {
+  const pageTitle = seo.pageTitle || (isHome ? `${site.name}｜${site.tagline}` : `${title}｜${site.name}`);
+  const description = excerpt(seo.description || site.about || site.tagline);
+  const canonical = absoluteUrl(seo.path || '/');
+  const image = seo.image ? absoluteUrl(seo.image) : '';
+  const type = seo.type || 'website';
+  const jsonLd = seo.jsonLd ? `<script type="application/ld+json">${JSON.stringify(seo.jsonLd).replace(/</g, '\\u003c')}</script>` : '';
+  return `<!DOCTYPE html>
 <html lang="zh-Hant-HK"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>${esc(title)}｜${esc(site.name)}</title>
-<meta name="description" content="${esc(site.tagline)}">
+<title>${esc(pageTitle)}</title>
+<meta name="description" content="${esc(description)}">
+<meta name="robots" content="${seo.noindex ? 'noindex,follow' : 'index,follow,max-image-preview:large'}">
+<link rel="canonical" href="${esc(canonical)}">
+<meta property="og:locale" content="zh_HK">
+<meta property="og:type" content="${esc(type)}">
+<meta property="og:site_name" content="${esc(site.name)}">
+<meta property="og:title" content="${esc(pageTitle)}">
+<meta property="og:description" content="${esc(description)}">
+<meta property="og:url" content="${esc(canonical)}">
+${image ? `<meta property="og:image" content="${esc(image)}">` : ''}
+${seo.publishedTime ? `<meta property="article:published_time" content="${esc(seo.publishedTime)}">` : ''}
+${seo.author ? `<meta property="article:author" content="${esc(seo.author)}">` : ''}
+${seo.section ? `<meta property="article:section" content="${esc(seo.section)}">` : ''}
+<meta name="twitter:card" content="${image ? 'summary_large_image' : 'summary'}">
+<meta name="twitter:title" content="${esc(pageTitle)}">
+<meta name="twitter:description" content="${esc(description)}">
+${image ? `<meta name="twitter:image" content="${esc(image)}">` : ''}
+${jsonLd}
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#faf8f3">
 <meta name="mobile-web-app-capable" content="yes">
@@ -422,6 +464,7 @@ ${body}
 <script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}</script>
 ${isHome ? liveDateScript : ''}
 </body></html>`;
+};
 
 const sectionHead = (no, id, zh, en) => `<div class="section-head" id="${id}"><span class="no">${no}</span><h2>${zh}</h2><span class="en">${en}</span></div>`;
 
@@ -483,7 +526,20 @@ ${sectionHead('06', 'submit', '投稿', 'SUBMIT')}
 <p>如果你也有故事想說，歡迎投稿，經站主批核後刊登。</p>
 <p><a class="btn" href="/submit.html">我要投稿</a></p>
 </div>
-</main>`, true);
+</main>`, true, {
+  path: '/',
+  description: site.about,
+  jsonLd: {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: site.name,
+    alternateName: site.tagline,
+    url: SITE_URL + '/',
+    inLanguage: 'zh-Hant-HK',
+    description: excerpt(site.about),
+    author: { '@type': 'Person', name: 'Lukas' }
+  }
+});
 fs.writeFileSync(path.join(dist, 'index.html'), index);
 
 for (const p of posts) {
@@ -495,7 +551,29 @@ ${p.category ? `<p class="kicker"><a href="${catLink(p.category)}">${esc(p.categ
 ${p.cover ? `<figure class="cover"><img src="${esc(p.cover)}" alt="${esc(p.title)}">${p.cover_credit ? `<figcaption>${p.cover_credit_url ? `<a href="${esc(p.cover_credit_url)}" target="_blank" rel="noopener">${esc(p.cover_credit)}</a>` : esc(p.cover_credit)}</figcaption>` : ''}</figure>` : ''}
 ${spotifyEmbed(p.spotify)}
 <div class="body">${mdToHtml(p.body)}</div>
-<a class="backlink" href="/#posts">← 返回文章列表</a></article></main>`));
+<a class="backlink" href="/#posts">← 返回文章列表</a></article></main>`, false, {
+    path: '/posts/' + encodeURIComponent(p.slug) + '.html',
+    description: p.description || excerpt(p.body),
+    image: p.cover,
+    type: 'article',
+    publishedTime: isoDate(p.date),
+    author: p.author || 'Lukas',
+    section: p.category,
+    jsonLd: {
+      '@context': 'https://schema.org',
+      '@type': 'BlogPosting',
+      headline: p.title,
+      description: excerpt(p.description || p.body),
+      url: postUrl(p),
+      mainEntityOfPage: postUrl(p),
+      datePublished: isoDate(p.date),
+      inLanguage: 'zh-Hant-HK',
+      author: { '@type': 'Person', name: p.author || 'Lukas' },
+      publisher: { '@type': 'Person', name: 'Lukas' },
+      ...(p.cover ? { image: [absoluteUrl(p.cover)] } : {}),
+      ...(p.category ? { articleSection: p.category } : {})
+    }
+  }));
 }
 
 fs.writeFileSync(path.join(dist, 'submit.html'), layout('投稿', `
@@ -521,6 +599,28 @@ function submitPost(){
   const url='https://github.com/lukas-hk/lukas-portfolio/issues/new?title='+encodeURIComponent(issueTitle)+'&body='+encodeURIComponent(issueBody)+'&labels='+encodeURIComponent('投稿');
   window.open(url,'_blank');
 }
-</script></article></main>`));
+</script></article></main>`, false, {
+  path: '/submit.html',
+  description: `投稿俾${site.name}，經站主批核後刊登。`,
+  noindex: true
+}));
+
+const sitemapEntries = [
+  { loc: SITE_URL + '/', lastmod: posts[0] ? displayDate(posts[0].date) : undefined },
+  ...posts.map(p => ({ loc: postUrl(p), lastmod: displayDate(p.date) }))
+];
+const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${sitemapEntries.map(entry => `  <url><loc>${esc(entry.loc)}</loc>${entry.lastmod ? `<lastmod>${esc(entry.lastmod)}</lastmod>` : ''}</url>`).join('\n')}
+</urlset>
+`;
+fs.writeFileSync(path.join(dist, 'sitemap.xml'), sitemap);
+fs.writeFileSync(path.join(dist, 'robots.txt'), `User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /api/
+
+Sitemap: ${SITE_URL}/sitemap.xml
+`);
 
 console.log('Built', posts.length, 'posts');
