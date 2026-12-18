@@ -417,6 +417,7 @@ const layout = (title, body, isHome = false, seo = {}) => {
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>${esc(pageTitle)}</title>
 <meta name="description" content="${esc(description)}">
+<meta name="google-site-verification" content="uwWI4GmAx9ZgJqECxg3uZyJwsnka0LMG0T_W-TcPGUM">
 <meta name="robots" content="${seo.noindex ? 'noindex,follow' : 'index,follow,max-image-preview:large'}">
 <link rel="canonical" href="${esc(canonical)}">
 <meta property="og:locale" content="zh_HK">
