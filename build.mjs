@@ -83,8 +83,8 @@ const posts = fs.readdirSync(path.join(root, 'content/posts'))
   .sort((a, b) => String(b.date).localeCompare(String(a.date)));
 
 const css = `
-:root{color-scheme:light dark;--ink:#1a1714;--paper:#faf8f3;--accent:#b23a2e;--muted:#8b8175;--line:#ddd3c2;--card:#fffefa;--header:rgba(250,248,243,.94);--shadow:var(--shadow)}
-@media(prefers-color-scheme:dark){:root{--ink:#ece5d8;--paper:#14110e;--accent:#e0685a;--muted:#a79a89;--line:#3a332a;--card:#1e1a15;--header:rgba(20,17,14,.94);--shadow:rgba(0,0,0,.45)}}
+:root{color-scheme:light dark;--ink:#1a1714;--paper:#faf8f3;--accent:#b23a2e;--muted:#8b8175;--line:#ddd3c2;--card:#fffefa;--header:rgba(250,248,243,.94);--shadow:rgba(26,23,20,.14)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--ink:#ece5d8;--paper:#14110e;--accent:#e0685a;--muted:#a79a89;--line:#3a332a;--card:#1e1a15;--header:rgba(20,17,14,.94);--shadow:rgba(0,0,0,.45)}}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;font-family:"Noto Serif TC","Songti TC",serif;background:var(--paper);color:var(--ink);line-height:1.9;-webkit-font-smoothing:antialiased}
@@ -110,6 +110,9 @@ nav a:hover::after{transform:scaleX(1)}
 nav .brand{font-family:"Noto Serif TC",serif;font-weight:900;font-size:16px;letter-spacing:.1em;margin-right:auto;padding-left:2px}
 nav .brand::after{display:none}
 nav .submit-link{color:var(--accent);font-weight:700}
+#theme-toggle{margin-left:6px;background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-family:"Noto Sans TC",sans-serif;font-size:13px;cursor:pointer;white-space:nowrap}
+:root[data-theme="dark"]{color-scheme:dark;--ink:#ece5d8;--paper:#14110e;--accent:#e0685a;--muted:#a79a89;--line:#3a332a;--card:#1e1a15;--header:rgba(20,17,14,.94);--shadow:rgba(0,0,0,.45)}
+:root[data-theme="light"]{color-scheme:light}
 main{max-width:1100px;margin:auto;padding:10px 20px 80px}
 /* 欄目標題 */
 .section-head{display:flex;align-items:baseline;gap:16px;margin:64px 0 26px;border-bottom:2px solid var(--ink);padding-bottom:10px}
@@ -437,7 +440,7 @@ ${seo.section ? `<meta property="article:section" content="${esc(seo.section)}">
 ${image ? `<meta name="twitter:image" content="${esc(image)}">` : ''}
 ${jsonLd}
 <link rel="manifest" href="/manifest.webmanifest">
-<meta name="theme-color" content="#faf8f3">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#faf8f3"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#14110e"><script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -457,12 +460,13 @@ ${isHome ? `<div class="masthead">
 </div><div class="rule-double"></div>` : ''}
 <header><nav><a class="brand" href="/">${esc(site.name)}</a>
 <a href="/#about">關於我</a><a href="/#posts">文章</a><a href="/#column">專欄</a>
-<a href="/#posters">作品</a><a href="/#travel">影像</a><a class="submit-link" href="/submit.html">投稿</a></nav></header>
+<a href="/#posters">作品</a><a href="/#travel">影像</a><a class="submit-link" href="/submit.html">投稿</a><button id="theme-toggle" type="button" aria-label="切換深色或淺色模式">🌙 深色</button></nav></header>
 ${body}
 <footer><div class="fname">${esc(site.name)}</div>
 <div>${esc(site.tagline)} · © ${today.getFullYear()}</div></footer>
 <div id="lightbox" onclick="this.style.display='none'"><img alt=""></div>${playerHtml}
 <script>document.querySelectorAll('.gallery img').forEach(i=>i.onclick=()=>{const l=document.getElementById('lightbox');l.querySelector('img').src=i.src;l.style.display='flex'});</script>
+<script>(function(){var b=document.getElementById('theme-toggle');function cur(){return document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');}function label(){b.textContent=cur()==='dark'?'☀️ 淺色':'🌙 深色';}label();b.onclick=function(){var n=cur()==='dark'?'light':'dark';document.documentElement.dataset.theme=n;try{localStorage.setItem('theme',n);}catch(e){}label();};})();</script>
 <script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}</script>
 ${isHome ? liveDateScript : ''}
 </body></html>`;
