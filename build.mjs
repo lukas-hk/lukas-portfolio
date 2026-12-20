@@ -124,6 +124,7 @@ main{max-width:1100px;margin:auto;padding:10px 20px 80px}
 .about p{margin:0 0 1em;white-space:pre-line}
 .about p:first-of-type::first-letter{font-size:52px;font-weight:900;line-height:1;float:left;padding:6px 12px 0 0;color:var(--accent)}
 /* 分類篩選 */
+.pagination{display:flex;justify-content:center;align-items:center;gap:14px;margin:28px 0 8px;font-family:"Noto Sans TC",sans-serif}.pagination button{background:transparent;color:var(--ink);border:1px solid var(--ink);border-radius:999px;padding:7px 20px;cursor:pointer}.pagination button:disabled{opacity:.35;cursor:default}.pagination span{color:var(--muted);font-size:14px}
 .filters{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 30px}
 .chip{font-family:"Noto Sans TC",sans-serif;font-size:13px;letter-spacing:.18em;cursor:pointer;background:transparent;color:var(--ink);border:1px solid var(--ink);border-radius:999px;padding:5px 20px 5px 22px;transition:all .2s}
 .chip:hover{border-color:var(--accent);color:var(--accent)}
@@ -488,19 +489,22 @@ const filterBar = allCategories.length ? `<div class="filters" id="post-filters"
 document.addEventListener('DOMContentLoaded',function(){
   var chips=document.querySelectorAll('#post-filters .chip');
   var empty=document.getElementById('post-empty');
+  var page=1,perPage=6,currentCat='';
+  var pager=document.getElementById('post-pagination');
   function apply(cat){
-    cat=String(cat==null?'':cat);
-    var shown=0;
-    document.querySelectorAll('#post-grid .card').forEach(function(card){
-      var show=!cat||String(card.dataset.category||'')===cat;
-      card.hidden=!show; if(show)shown++;
-    });
+    cat=String(cat==null?'':cat);currentCat=cat;
+    var cards=[].slice.call(document.querySelectorAll('#post-grid .card')).filter(function(card){return !cat||String(card.dataset.category||'')===cat;});
+    var pages=Math.max(1,Math.ceil(cards.length/perPage));if(page>pages)page=pages;
+    document.querySelectorAll('#post-grid .card').forEach(function(card){card.hidden=true;});
+    cards.slice((page-1)*perPage,page*perPage).forEach(function(card){card.hidden=false;});
     chips.forEach(function(chip){chip.classList.toggle('active',String(chip.dataset.filter||'')===cat);});
-    if(empty)empty.hidden=shown>0;
+    if(empty)empty.hidden=cards.length>0;
+    if(pager){pager.hidden=pages<=1;pager.querySelector('.page-info').textContent=page+' / '+pages;pager.querySelector('.prev').disabled=page<=1;pager.querySelector('.next').disabled=page>=pages;}
   }
-  chips.forEach(function(chip){chip.onclick=function(){apply(chip.dataset.filter);};});
+  if(pager){pager.querySelector('.prev').onclick=function(){if(page>1){page--;apply(currentCat);document.getElementById('posts').scrollIntoView();}};pager.querySelector('.next').onclick=function(){page++;apply(currentCat);document.getElementById('posts').scrollIntoView();};}
+  chips.forEach(function(chip){chip.onclick=function(){page=1;apply(chip.dataset.filter);};});
   var wanted=new URLSearchParams(location.search).get('category');
-  if(wanted)apply(wanted);
+  apply(wanted||'');
 });
 </script>` : '';
 const fanCards = columnItems.map(a => `<div class="card${a.image ? ' has-cover' : ''}">${a.image ? `<a class="cover" href="${esc(a.url)}" target="_blank" rel="noopener"><img src="${esc(a.image)}" alt="${esc(a.title)}" loading="lazy"></a>` : ''}<div class="card-body"><div class="meta">專欄${a.date ? ` · ${esc(a.date)}` : ''}</div>
@@ -520,7 +524,7 @@ ${sectionHead('01', 'about', '關於我', 'ABOUT')}
 ${spotifyHtml}
 ${sectionHead('02', 'posts', '文章', 'STORIES')}
 ${filterBar}
-${posts.length ? `<div class="grid" id="post-grid">${postCards}</div>` : emptyBox}
+${posts.length ? `<div class="grid" id="post-grid">${postCards}</div><div class="pagination" id="post-pagination" hidden><button class="prev" type="button">← 上一頁</button><span class="page-info"></span><button class="next" type="button">下一頁 →</button></div>` : emptyBox}
 ${sectionHead('03', 'column', '專欄', 'COLUMN')}
 ${columnItems.length ? `<div class="grid">${fanCards}</div>` : emptyBox}
 ${sectionHead('04', 'posters', '作品', 'WORKS')}
