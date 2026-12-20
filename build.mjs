@@ -83,7 +83,8 @@ const posts = fs.readdirSync(path.join(root, 'content/posts'))
   .sort((a, b) => String(b.date).localeCompare(String(a.date)));
 
 const css = `
-:root{--ink:#1a1714;--paper:#faf8f3;--accent:#b23a2e;--muted:#8b8175;--line:#ddd3c2;--card:#fffefa}
+:root{color-scheme:light dark;--ink:#1a1714;--paper:#faf8f3;--accent:#b23a2e;--muted:#8b8175;--line:#ddd3c2;--card:#fffefa;--header:rgba(250,248,243,.94);--shadow:var(--shadow)}
+@media(prefers-color-scheme:dark){:root{--ink:#ece5d8;--paper:#14110e;--accent:#e0685a;--muted:#a79a89;--line:#3a332a;--card:#1e1a15;--header:rgba(20,17,14,.94);--shadow:rgba(0,0,0,.45)}}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;font-family:"Noto Serif TC","Songti TC",serif;background:var(--paper);color:var(--ink);line-height:1.9;-webkit-font-smoothing:antialiased}
@@ -99,7 +100,7 @@ a{color:inherit;text-decoration:none}
 .masthead .dateline span:last-child{text-align:right}
 .rule-double{border-top:4px solid var(--ink);border-bottom:1px solid var(--ink);height:5px;max-width:1100px;margin:8px auto 0}
 /* 導覽 */
-header{position:sticky;top:0;background:rgba(250,248,243,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);z-index:10}
+header{position:sticky;top:0;background:var(--header);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);z-index:10}
 nav{max-width:1100px;margin:auto;display:flex;gap:6px;align-items:center;padding:0 14px;overflow-x:auto;scrollbar-width:none}
 nav::-webkit-scrollbar{display:none}
 nav a{font-family:"Noto Sans TC",sans-serif;font-size:14px;letter-spacing:.22em;padding:13px 12px;white-space:nowrap;position:relative}
@@ -189,16 +190,16 @@ footer .fname{font-size:20px;font-weight:900;color:var(--ink);letter-spacing:.14
 #lightbox{position:fixed;inset:0;background:rgba(16,13,10,.94);display:none;align-items:center;justify-content:center;z-index:50;cursor:zoom-out}
 #lightbox img{max-width:92vw;max-height:92vh}
 /* Spotify 播放器 */
-.spotify-box{max-width:760px;margin:34px 0 0;border:1px solid var(--ink);box-shadow:4px 4px 0 rgba(26,23,20,.14);background:var(--card);padding:14px}
+.spotify-box{max-width:760px;margin:34px 0 0;border:1px solid var(--ink);box-shadow:4px 4px 0 var(--shadow);background:var(--card);padding:14px}
 article .spotify-box{max-width:none;margin:0 0 40px}
 .spotify-box .spotify-label{font-family:"Noto Sans TC",sans-serif;font-size:11px;letter-spacing:.4em;color:var(--accent);font-weight:700;margin:0 0 10px}
 .spotify-box iframe{display:block;width:100%;border:0;border-radius:12px}
-.spotify-box .chorus-btn{margin-top:12px;background:var(--paper);color:var(--ink);border:1px solid var(--ink);box-shadow:3px 3px 0 rgba(26,23,20,.14);font-family:"Noto Sans TC",sans-serif;font-size:13px;font-weight:700;letter-spacing:.28em;text-indent:.28em;padding:9px 22px;cursor:pointer;transition:all .2s}
+.spotify-box .chorus-btn{margin-top:12px;background:var(--paper);color:var(--ink);border:1px solid var(--ink);box-shadow:3px 3px 0 var(--shadow);font-family:"Noto Sans TC",sans-serif;font-size:13px;font-weight:700;letter-spacing:.28em;text-indent:.28em;padding:9px 22px;cursor:pointer;transition:all .2s}
 .spotify-box .chorus-btn:hover{background:var(--accent);border-color:var(--accent);color:#fff}
 .spotify-box .chorus-btn:disabled{opacity:.55;cursor:wait}
 .spotify-box .chorus-hint{font-family:"Noto Sans TC",sans-serif;font-size:12px;letter-spacing:.12em;color:var(--muted);margin:8px 0 0}
 /* 背景音樂播放器 */
-#player{position:fixed;left:18px;bottom:18px;z-index:40;display:flex;align-items:center;gap:12px;background:rgba(250,248,243,.96);backdrop-filter:blur(8px);border:1px solid var(--ink);box-shadow:4px 4px 0 rgba(26,23,20,.14);padding:10px 16px 10px 10px;max-width:min(360px,calc(100vw - 36px))}
+#player{position:fixed;left:18px;bottom:18px;z-index:40;display:flex;align-items:center;gap:12px;background:var(--header);backdrop-filter:blur(8px);border:1px solid var(--ink);box-shadow:4px 4px 0 var(--shadow);padding:10px 16px 10px 10px;max-width:min(360px,calc(100vw - 36px))}
 #player .disc{width:38px;height:38px;flex:none;border-radius:50%;background:radial-gradient(circle at center,var(--paper) 0 5px,var(--accent) 5px 8px,var(--ink) 8px 100%);position:relative}
 #player.playing .disc{animation:spin 3.2s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
